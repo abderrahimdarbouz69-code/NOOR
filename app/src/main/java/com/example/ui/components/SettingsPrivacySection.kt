@@ -240,6 +240,9 @@ fun SettingsPrivacySection(
             Spacer(modifier = Modifier.height(8.dp))
             Button(
                 onClick = { showSupportDialog = true },
+                shape = XButtonDefaults.shape,
+                colors = XButtonDefaults.primaryColors(),
+                border = XButtonDefaults.primaryBorder(),
                 modifier = Modifier.fillMaxWidth().testTag("open_support_ticket_button")
             ) {
                 Text("إرسال تذكرة دعم أو اقتراح")
@@ -297,7 +300,9 @@ fun SettingsPrivacySection(
         // 5. Account Deletion
         OutlinedButton(
             onClick = { showDeleteDialog = true },
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+            shape = XButtonDefaults.shape,
+            colors = XButtonDefaults.secondaryColors(),
+            border = XButtonDefaults.secondaryBorder(),
             modifier = Modifier.fillMaxWidth().testTag("delete_account_button")
         ) {
             Icon(Icons.Rounded.DeleteForever, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -309,6 +314,10 @@ fun SettingsPrivacySection(
     if (showDeleteDialog) {
         AlertDialog(
             onDismissRequest = { showDeleteDialog = false },
+            containerColor = com.example.ui.theme.XBlack,
+            titleContentColor = com.example.ui.theme.XWhite,
+            textContentColor = com.example.ui.theme.XWhite,
+            shape = RoundedCornerShape(8.dp),
             title = { Text("تأكيد حذف الحساب") },
             text = {
                 Text("سيتم حذف ملفك الشخصي وبياناتك المحفوظة وتسجيل خروجك فوراً من هذا الجهاز. لا يمكن التراجع عن هذا الإجراء.")
@@ -319,7 +328,9 @@ fun SettingsPrivacySection(
                         showDeleteDialog = false
                         onConfirmDeleteAccount()
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                    shape = XButtonDefaults.shape,
+                    colors = XButtonDefaults.primaryColors(),
+                    border = XButtonDefaults.primaryBorder()
                 ) {
                     Text("نعم، احذف بياناتي")
                 }
@@ -338,6 +349,10 @@ fun SettingsPrivacySection(
         var message by remember { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = { showSupportDialog = false },
+            containerColor = com.example.ui.theme.XBlack,
+            titleContentColor = com.example.ui.theme.XWhite,
+            textContentColor = com.example.ui.theme.XWhite,
+            shape = RoundedCornerShape(8.dp),
             title = { Text("إرسال رسالة للدعم") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -346,6 +361,9 @@ fun SettingsPrivacySection(
                             FilterChip(
                                 selected = ticketType == k,
                                 onClick = { ticketType = k },
+                                shape = RoundedCornerShape(6.dp),
+                                colors = xFilterChipColors(),
+                                border = xFilterChipBorder(selected = ticketType == k),
                                 label = { Text(lbl) }
                             )
                         }
@@ -355,6 +373,8 @@ fun SettingsPrivacySection(
                         onValueChange = { subject = it },
                         label = { Text("العنوان") },
                         singleLine = true,
+                        shape = RoundedCornerShape(8.dp),
+                        colors = xTextFieldColors(),
                         modifier = Modifier.fillMaxWidth()
                     )
                     OutlinedTextField(
@@ -362,16 +382,23 @@ fun SettingsPrivacySection(
                         onValueChange = { message = it },
                         label = { Text("التفاصيل") },
                         minLines = 3,
+                        shape = RoundedCornerShape(8.dp),
+                        colors = xTextFieldColors(),
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
             },
             confirmButton = {
-                Button(onClick = {
-                    onSubmitSupportTicket(ticketType, subject, message) { ok ->
-                        if (ok) showSupportDialog = false
-                    }
-                }) {
+                Button(
+                    onClick = {
+                        onSubmitSupportTicket(ticketType, subject, message) { ok ->
+                            if (ok) showSupportDialog = false
+                        }
+                    },
+                    shape = XButtonDefaults.shape,
+                    colors = XButtonDefaults.primaryColors(),
+                    border = XButtonDefaults.primaryBorder()
+                ) {
                     Text("إرسال")
                 }
             },

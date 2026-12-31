@@ -118,9 +118,9 @@ fun AdhkarScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(6.dp)
-                        .clip(RoundedCornerShape(50)),
+                        .clip(RoundedCornerShape(4.dp)),
                     color = MaterialTheme.colorScheme.primary,
-                    trackColor = MaterialTheme.colorScheme.surfaceVariant
+                    trackColor = MaterialTheme.colorScheme.outline
                 )
 
                 Row(
@@ -133,6 +133,9 @@ fun AdhkarScreen(
                         FilterChip(
                             selected = selectedCategory == category,
                             onClick = { selectedCategory = category },
+                            shape = RoundedCornerShape(6.dp),
+                            colors = com.example.ui.components.xFilterChipColors(),
+                            border = com.example.ui.components.xFilterChipBorder(selected = selectedCategory == category),
                             label = { Text(category.arabicTitle) },
                             modifier = Modifier.testTag("adhkar_cat_${category.id}")
                         )
@@ -163,6 +166,9 @@ fun AdhkarScreen(
                                 FilterChip(
                                     selected = tasbeehTarget == target,
                                     onClick = { tasbeehTarget = target },
+                                    shape = RoundedCornerShape(6.dp),
+                                    colors = com.example.ui.components.xFilterChipColors(),
+                                    border = com.example.ui.components.xFilterChipBorder(selected = tasbeehTarget == target),
                                     label = { Text("$target") }
                                 )
                             }
@@ -179,6 +185,9 @@ fun AdhkarScreen(
                                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                 tasbeehCount += 1
                             },
+                            shape = com.example.ui.components.XButtonDefaults.shape,
+                            colors = com.example.ui.components.XButtonDefaults.primaryColors(),
+                            border = com.example.ui.components.XButtonDefaults.primaryBorder(),
                             modifier = Modifier.weight(1f).testTag("digital_tasbeeh_tap")
                         ) {
                             Text("سبّح الآن ($tasbeehCount / $tasbeehTarget)", fontWeight = FontWeight.Bold)
@@ -221,8 +230,9 @@ fun AdhkarScreen(
                         )
 
                         Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+                            shape = RoundedCornerShape(8.dp),
+                            color = com.example.ui.theme.XSubtleSurface,
+                            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(modifier = Modifier.padding(10.dp)) {
@@ -257,13 +267,14 @@ fun AdhkarScreen(
                                         }
                                     }
                                 },
-                                shape = RoundedCornerShape(14.dp),
+                                shape = RoundedCornerShape(8.dp),
+                                border = androidx.compose.foundation.BorderStroke(
+                                    1.dp,
+                                    if (isDone) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
+                                ),
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = if (isDone) {
-                                        MaterialTheme.colorScheme.secondary
-                                    } else {
-                                        MaterialTheme.colorScheme.primary
-                                    }
+                                    containerColor = MaterialTheme.colorScheme.background,
+                                    contentColor = MaterialTheme.colorScheme.primary
                                 ),
                                 modifier = Modifier.weight(1f)
                             ) {

@@ -135,7 +135,9 @@ fun PublicProfilePreviewSheet(
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = sheetState
+        sheetState = sheetState,
+        containerColor = com.example.ui.theme.XBlack,
+        contentColor = com.example.ui.theme.XWhite
     ) {
         Column(
             modifier = Modifier
@@ -189,8 +191,9 @@ fun PublicProfilePreviewSheet(
 
             if (isPrivate) {
                 Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
+                    shape = RoundedCornerShape(8.dp),
+                    color = com.example.ui.theme.XSubtleSurface,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, com.example.ui.theme.XBorderGray),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -249,6 +252,9 @@ fun PublicProfilePreviewSheet(
                 ) {
                     Button(
                         onClick = onToggleSubscribe,
+                        shape = XButtonDefaults.shape,
+                        colors = XButtonDefaults.primaryColors(),
+                        border = XButtonDefaults.primaryBorder(),
                         modifier = Modifier.weight(1f).testTag("sheet_follow_btn")
                     ) {
                         Icon(Icons.Rounded.PersonAdd, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -261,6 +267,9 @@ fun PublicProfilePreviewSheet(
                                 onMessageUser()
                                 onDismiss()
                             },
+                            shape = XButtonDefaults.shape,
+                            colors = XButtonDefaults.secondaryColors(),
+                            border = XButtonDefaults.secondaryBorder(),
                             modifier = Modifier.weight(1f).testTag("sheet_message_btn")
                         ) {
                             Icon(Icons.AutoMirrored.Rounded.Message, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -293,11 +302,17 @@ fun PublicProfilePreviewSheet(
                 FilterChip(
                     selected = tab == 0,
                     onClick = { tab = 0 },
+                    shape = RoundedCornerShape(6.dp),
+                    colors = xFilterChipColors(),
+                    border = xFilterChipBorder(selected = tab == 0),
                     label = { Text("الفيديوهات (${userVideos.size})") }
                 )
                 FilterChip(
                     selected = tab == 1,
                     onClick = { tab = 1 },
+                    shape = RoundedCornerShape(6.dp),
+                    colors = xFilterChipColors(),
+                    border = xFilterChipBorder(selected = tab == 1),
                     label = { Text("المنشورات (${userPosts.size})") }
                 )
             }
@@ -321,11 +336,12 @@ fun PublicProfilePreviewSheet(
                     } else {
                         items(userVideos, key = { it.id }) { video ->
                             Surface(
-                                shape = RoundedCornerShape(14.dp),
-                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+                                shape = RoundedCornerShape(8.dp),
+                                color = com.example.ui.theme.XBlack,
+                                border = androidx.compose.foundation.BorderStroke(1.dp, com.example.ui.theme.XBorderGray),
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(14.dp))
+                                    .clip(RoundedCornerShape(8.dp))
                                     .clickable {
                                         onPlayVideo(video)
                                         onDismiss()
@@ -358,8 +374,9 @@ fun PublicProfilePreviewSheet(
                     } else {
                         items(userPosts, key = { it.id }) { post ->
                             Surface(
-                                shape = RoundedCornerShape(14.dp),
-                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+                                shape = RoundedCornerShape(8.dp),
+                                color = com.example.ui.theme.XBlack,
+                                border = androidx.compose.foundation.BorderStroke(1.dp, com.example.ui.theme.XBorderGray),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {

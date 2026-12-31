@@ -164,7 +164,7 @@ fun OwnerControlCenterScreen(
     Column(modifier = modifier.fillMaxSize()) {
         // Owner Header Bar
         Surface(
-            color = Color.Black,
+            color = MaterialTheme.colorScheme.background,
             tonalElevation = 0.dp,
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -341,6 +341,8 @@ fun OwnerControlCenterScreen(
                                     onValueChange = { announcementSource = it },
                                     label = { Text("المصدر أو التوقيع") },
                                     singleLine = true,
+                                    shape = RoundedCornerShape(8.dp),
+                                    colors = com.example.ui.components.xTextFieldColors(),
                                     modifier = Modifier.fillMaxWidth()
                                 )
                                 Button(
@@ -350,10 +352,9 @@ fun OwnerControlCenterScreen(
                                         }
                                     },
                                     enabled = announcementBody.trim().length >= 3,
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = MaterialTheme.colorScheme.secondary,
-                                        contentColor = MaterialTheme.colorScheme.onSecondary
-                                    ),
+                                    shape = com.example.ui.components.XButtonDefaults.shape,
+                                    colors = com.example.ui.components.XButtonDefaults.primaryColors(),
+                                    border = com.example.ui.components.XButtonDefaults.primaryBorder(announcementBody.trim().length >= 3),
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .testTag("owner_publish_announcement_btn")

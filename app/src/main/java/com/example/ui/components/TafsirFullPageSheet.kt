@@ -223,11 +223,11 @@ fun TafsirFullPageScreen(
                     ) {
                         ayah.words.filter { it.isNotBlank() }.forEach { word ->
                             Surface(
-                                shape = RoundedCornerShape(50),
+                                shape = RoundedCornerShape(6.dp),
                                 color = palette.surface,
                                 modifier = Modifier
-                                    .border(1.dp, palette.divider, RoundedCornerShape(50))
-                                    .clip(RoundedCornerShape(50))
+                                    .border(1.dp, palette.divider, RoundedCornerShape(6.dp))
+                                    .clip(RoundedCornerShape(6.dp))
                                     .clickable { selectedWordExp = onExplainWord(word) }
                             ) {
                                 Text(
@@ -242,11 +242,11 @@ fun TafsirFullPageScreen(
                     }
                     selectedWordExp?.let { exp ->
                         Surface(
-                            shape = RoundedCornerShape(14.dp),
-                            color = palette.surface,
+                            shape = RoundedCornerShape(8.dp),
+                            color = palette.surfaceHighlight,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .border(1.dp, palette.gold.copy(alpha = 0.4f), RoundedCornerShape(14.dp))
+                                .border(1.dp, palette.divider, RoundedCornerShape(8.dp))
                         ) {
                             Column(modifier = Modifier.padding(12.dp)) {
                                 Text("معنى «${exp.word}»: ${exp.meaning}", style = MaterialTheme.typography.bodyMedium, color = palette.primaryText)
@@ -266,15 +266,15 @@ fun TafsirFullPageScreen(
                     TafsirScholar.entries.forEach { scholar ->
                         val isCurrent = scholar == selectedScholar
                         Surface(
-                            shape = RoundedCornerShape(50),
-                            color = if (isCurrent) palette.accent.copy(alpha = 0.22f) else palette.surface,
+                            shape = RoundedCornerShape(6.dp),
+                            color = if (isCurrent) palette.surfaceHighlight else palette.surface,
                             modifier = Modifier
                                 .border(
                                     width = 1.dp,
                                     color = if (isCurrent) palette.accent else palette.divider,
-                                    shape = RoundedCornerShape(50)
+                                    shape = RoundedCornerShape(6.dp)
                                 )
-                                .clip(RoundedCornerShape(50))
+                                .clip(RoundedCornerShape(6.dp))
                                 .clickable { onSelectScholar(scholar) }
                         ) {
                             Text(
@@ -304,8 +304,8 @@ fun TafsirFullPageScreen(
                             Box(
                                 modifier = Modifier
                                     .size(34.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(palette.accent.copy(alpha = 0.16f)),
+                                    .clip(RoundedCornerShape(6.dp))
+                                    .border(1.dp, palette.divider, RoundedCornerShape(6.dp)),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(Icons.Rounded.MenuBook, contentDescription = null, tint = palette.accent, modifier = Modifier.size(18.dp))
@@ -363,6 +363,9 @@ fun TafsirFullPageScreen(
                     OutlinedButton(
                         onClick = { onNavigatePrevAyah?.invoke() },
                         enabled = onNavigatePrevAyah != null,
+                        shape = XButtonDefaults.shape,
+                        colors = XButtonDefaults.secondaryColors(),
+                        border = XButtonDefaults.secondaryBorder(),
                         modifier = Modifier.weight(1f).testTag("full_tafsir_prev_btn")
                     ) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -372,12 +375,19 @@ fun TafsirFullPageScreen(
                     Button(
                         onClick = { onNavigateNextAyah?.invoke() },
                         enabled = onNavigateNextAyah != null,
-                        colors = ButtonDefaults.buttonColors(containerColor = palette.accent),
+                        shape = RoundedCornerShape(8.dp),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, palette.accent),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = palette.background,
+                            contentColor = palette.primaryText,
+                            disabledContainerColor = palette.background,
+                            disabledContentColor = palette.secondaryText
+                        ),
                         modifier = Modifier.weight(1f).testTag("full_tafsir_next_btn")
                     ) {
-                        Text("الآية التالية", color = palette.background)
+                        Text("الآية التالية", color = palette.primaryText)
                         Spacer(modifier = Modifier.size(6.dp))
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null, modifier = Modifier.size(18.dp), tint = palette.background)
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null, modifier = Modifier.size(18.dp), tint = palette.primaryText)
                     }
                 }
             }

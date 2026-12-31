@@ -45,6 +45,10 @@ import com.example.model.SurahSummary
 import com.example.model.UiState
 import com.example.ui.components.LiquidGlassCard
 import com.example.ui.components.VerifiedIslamicBadge
+import com.example.ui.components.XButtonDefaults
+import com.example.ui.components.xFilterChipBorder
+import com.example.ui.components.xFilterChipColors
+import com.example.ui.components.xTextFieldColors
 import com.example.ui.theme.AmiriFontFamily
 
 @Composable
@@ -160,8 +164,9 @@ fun QuranReadingRoomsPanel(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Surface(
-                                    shape = RoundedCornerShape(50),
-                                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+                                    shape = RoundedCornerShape(4.dp),
+                                    color = androidx.compose.ui.graphics.Color.Transparent,
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
                                 ) {
                                     Text(
                                         text = "${room.scheduledLabel} • ${room.participantCount} مشارك",
@@ -202,6 +207,10 @@ fun QuranReadingRoomsPanel(
 
         AlertDialog(
             onDismissRequest = { showCreateDialog = false },
+            containerColor = com.example.ui.theme.XBlack,
+            titleContentColor = com.example.ui.theme.XWhite,
+            textContentColor = com.example.ui.theme.XWhite,
+            shape = RoundedCornerShape(8.dp),
             title = { Text("إنشاء غرفة قراءة قرآن") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -210,6 +219,8 @@ fun QuranReadingRoomsPanel(
                         onValueChange = { title = it },
                         label = { Text("عنوان الغرفة") },
                         singleLine = true,
+                        shape = RoundedCornerShape(8.dp),
+                        colors = xTextFieldColors(),
                         modifier = Modifier.fillMaxWidth()
                     )
                     OutlinedTextField(
@@ -217,6 +228,8 @@ fun QuranReadingRoomsPanel(
                         onValueChange = { schedule = it },
                         label = { Text("الوقت / الموعد") },
                         singleLine = true,
+                        shape = RoundedCornerShape(8.dp),
+                        colors = xTextFieldColors(),
                         modifier = Modifier.fillMaxWidth()
                     )
                     Text("السورة المقترحة", style = MaterialTheme.typography.labelMedium)
@@ -227,6 +240,9 @@ fun QuranReadingRoomsPanel(
                                 FilterChip(
                                     selected = selectedSurah.number == num,
                                     onClick = { selectedSurah = surah },
+                                    shape = RoundedCornerShape(6.dp),
+                                    colors = xFilterChipColors(),
+                                    border = xFilterChipBorder(selected = selectedSurah.number == num),
                                     label = { Text(surah.arabicName) }
                                 )
                             }
@@ -235,9 +251,14 @@ fun QuranReadingRoomsPanel(
                 }
             },
             confirmButton = {
-                Button(onClick = {
-                    onCreateRoom(title, selectedSurah, schedule) { showCreateDialog = false }
-                }) {
+                Button(
+                    onClick = {
+                        onCreateRoom(title, selectedSurah, schedule) { showCreateDialog = false }
+                    },
+                    shape = XButtonDefaults.shape,
+                    colors = XButtonDefaults.primaryColors(),
+                    border = XButtonDefaults.primaryBorder()
+                ) {
                     Text("إنشاء الغرفة")
                 }
             },

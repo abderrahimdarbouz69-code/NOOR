@@ -66,18 +66,17 @@ data class QuranReaderPalette(
     val divider: Color
 )
 
-fun paletteForQuranTheme(@Suppress("UNUSED_PARAMETER") theme: QuranReaderTheme): QuranReaderPalette =
-    QuranReaderPalette(
-        background = Color(0xFF000000),
-        surface = Color(0xFF000000),
-        surfaceHighlight = Color(0xFF000000),
-        tafsirBackground = Color(0xFF000000),
-        primaryText = Color(0xFFFFFFFF),
-        secondaryText = Color(0xFF71767B),
-        accent = Color(0xFFFFFFFF),
-        gold = Color(0xFFFFFFFF),
-        divider = Color(0xFF2F3336)
-    )
+fun paletteForQuranTheme(@Suppress("UNUSED_PARAMETER") theme: QuranReaderTheme): QuranReaderPalette = QuranReaderPalette(
+    background = Color(0xFF000000),
+    surface = Color(0xFF000000),
+    surfaceHighlight = Color(0xFF0A0A0A),
+    tafsirBackground = Color(0xFF0A0A0A),
+    primaryText = Color(0xFFFFFFFF),
+    secondaryText = Color(0xFF71767B),
+    accent = Color(0xFFFFFFFF),
+    gold = Color(0xFFFFFFFF),
+    divider = Color(0xFF2F3336)
+)
 
 @Composable
 fun QuranAyahCard(
@@ -140,15 +139,15 @@ fun QuranAyahCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Surface(
-                    shape = RoundedCornerShape(50),
-                    color = palette.gold.copy(alpha = 0.16f),
-                    modifier = Modifier.border(1.dp, palette.gold.copy(alpha = 0.4f), RoundedCornerShape(50))
+                    shape = RoundedCornerShape(6.dp),
+                    color = Color.Transparent,
+                    modifier = Modifier.border(1.dp, palette.divider, RoundedCornerShape(6.dp))
                 ) {
                     Text(
                         text = "﴿${toArabicIndicDigits(ayah.ayahNumber)}﴾  آية ${ayah.ayahNumber}",
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
-                        color = palette.gold,
+                        color = palette.primaryText,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                     )
                 }
@@ -168,12 +167,9 @@ fun QuranAyahCard(
                             )
                         },
                         label = { Text(if (isTafsirOpen) "إخفاء التفسير" else "تفسير", style = MaterialTheme.typography.labelSmall) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = palette.accent.copy(alpha = 0.22f),
-                            selectedLabelColor = palette.accent,
-                            selectedLeadingIconColor = palette.accent,
-                            labelColor = palette.secondaryText
-                        ),
+                        shape = RoundedCornerShape(6.dp),
+                        colors = xFilterChipColors(),
+                        border = xFilterChipBorder(selected = isTafsirOpen),
                         modifier = Modifier.testTag("ayah_tafsir_btn_${ayah.referenceKey}")
                     )
 
@@ -264,11 +260,11 @@ fun QuranAyahCard(
                     ) {
                         ayah.words.filter { it.isNotBlank() }.forEach { word ->
                             Surface(
-                                shape = RoundedCornerShape(50),
-                                color = palette.background.copy(alpha = 0.7f),
+                                shape = RoundedCornerShape(6.dp),
+                                color = palette.background,
                                 modifier = Modifier
-                                    .border(1.dp, palette.divider, RoundedCornerShape(50))
-                                    .clip(RoundedCornerShape(50))
+                                    .border(1.dp, palette.divider, RoundedCornerShape(6.dp))
+                                    .clip(RoundedCornerShape(6.dp))
                                     .clickable { onExplainWord(word) }
                             ) {
                                 Text(
@@ -296,15 +292,15 @@ fun QuranAyahCard(
                 exit = fadeOut() + shrinkVertically()
             ) {
                 Surface(
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(8.dp),
                     color = palette.tafsirBackground,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = 14.dp)
                         .border(
                             width = 1.dp,
-                            color = palette.accent.copy(alpha = 0.42f),
-                            shape = RoundedCornerShape(14.dp)
+                            color = palette.divider,
+                            shape = RoundedCornerShape(8.dp)
                         )
                         .testTag("inline_tafsir_panel_${ayah.referenceKey}")
                 ) {
@@ -377,15 +373,15 @@ fun QuranAyahCard(
                             TafsirScholar.entries.forEach { scholar ->
                                 val isCurrent = selectedScholar == scholar
                                 Surface(
-                                    shape = RoundedCornerShape(50),
-                                    color = if (isCurrent) palette.accent.copy(alpha = 0.22f) else palette.surface,
+                                    shape = RoundedCornerShape(6.dp),
+                                    color = if (isCurrent) palette.surfaceHighlight else palette.surface,
                                     modifier = Modifier
                                         .border(
                                             width = 1.dp,
                                             color = if (isCurrent) palette.accent else palette.divider,
-                                            shape = RoundedCornerShape(50)
+                                            shape = RoundedCornerShape(6.dp)
                                         )
-                                        .clip(RoundedCornerShape(50))
+                                        .clip(RoundedCornerShape(6.dp))
                                         .clickable { onSelectScholar(scholar) }
                                 ) {
                                     Text(

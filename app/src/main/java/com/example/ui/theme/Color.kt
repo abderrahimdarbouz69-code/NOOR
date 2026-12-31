@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.Color
 
 // Classic X (Twitter) Pure Dark Monochromatic Palette
 val XBlack = Color(0xFF000000)
+val XSubtleSurface = Color(0xFF0A0A0A)
 val XWhite = Color(0xFFFFFFFF)
 val XGraySecondary = Color(0xFF71767B)
 val XBorderGray = Color(0xFF2F3336)

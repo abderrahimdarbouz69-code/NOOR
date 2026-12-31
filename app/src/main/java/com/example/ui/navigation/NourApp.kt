@@ -9,21 +9,33 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AccessTime
+import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material.icons.outlined.AdminPanelSettings
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.AutoStories
+import androidx.compose.material.icons.outlined.Forum
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.MenuBook
+import androidx.compose.material.icons.outlined.NotificationsActive
+import androidx.compose.material.icons.outlined.PlayCircle
+import androidx.compose.material.icons.outlined.School
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.rounded.AccessTime
 import androidx.compose.material.icons.rounded.AccountCircle
+import androidx.compose.material.icons.rounded.AdminPanelSettings
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.AutoStories
+import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.Forum
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.PlayCircle
 import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material.icons.rounded.AdminPanelSettings
-import androidx.compose.material.icons.rounded.Block
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Surface
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -99,20 +111,24 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.FirebaseFirestore
 
-enum class NourDestination(val route: String, val icon: ImageVector) {
-    HOME("home", Icons.Rounded.Home),
-    MESSAGES("messages", Icons.Rounded.Forum),
-    QURAN("quran", Icons.Rounded.AutoStories),
-    COMMUNITY("community", Icons.Rounded.PlayCircle),
-    MORE_PRAYER("prayer_calendar", Icons.Rounded.AccessTime),
-    ACCOUNT("account", Icons.Rounded.AccountCircle),
+enum class NourDestination(
+    val route: String,
+    val activeIcon: ImageVector,
+    val inactiveIcon: ImageVector
+) {
+    HOME("home", Icons.Rounded.Home, Icons.Outlined.Home),
+    MESSAGES("messages", Icons.Rounded.Forum, Icons.Outlined.Forum),
+    QURAN("quran", Icons.Rounded.AutoStories, Icons.Outlined.AutoStories),
+    COMMUNITY("community", Icons.Rounded.PlayCircle, Icons.Outlined.PlayCircle),
+    MORE_PRAYER("prayer_calendar", Icons.Rounded.AccessTime, Icons.Outlined.AccessTime),
+    ACCOUNT("account", Icons.Rounded.AccountCircle, Icons.Outlined.AccountCircle),
     // Secondary screens reached from Home / Account hub
-    HADITH("hadith", Icons.Rounded.MenuBook),
-    ADHKAR("adhkar", Icons.Rounded.AutoAwesome),
-    LEARN("learn", Icons.Rounded.School),
-    REMINDERS("reminders", Icons.Rounded.NotificationsActive),
-    SEARCH("search", Icons.Rounded.Search),
-    OWNER_PANEL("owner_panel", Icons.Rounded.AdminPanelSettings);
+    HADITH("hadith", Icons.Rounded.MenuBook, Icons.Outlined.MenuBook),
+    ADHKAR("adhkar", Icons.Rounded.AutoAwesome, Icons.Outlined.AutoAwesome),
+    LEARN("learn", Icons.Rounded.School, Icons.Outlined.School),
+    REMINDERS("reminders", Icons.Rounded.NotificationsActive, Icons.Outlined.NotificationsActive),
+    SEARCH("search", Icons.Rounded.Search, Icons.Outlined.Search),
+    OWNER_PANEL("owner_panel", Icons.Rounded.AdminPanelSettings, Icons.Outlined.AdminPanelSettings);
 
     fun label(lang: AppLanguage): String = when (this) {
         HOME -> NourStrings.navHome(lang)
@@ -154,7 +170,6 @@ fun AppContent() {
 
     if (!policyAccepted) {
         NourTheme(
-            darkTheme = localSettings.darkModeEnabled,
             language = localSettings.language,
             fontScaleMultiplier = localSettings.fontScale
         ) {
@@ -172,7 +187,6 @@ fun AppContent() {
     val user = currentUser
     if (user == null) {
         NourTheme(
-            darkTheme = localSettings.darkModeEnabled,
             language = localSettings.language,
             fontScaleMultiplier = localSettings.fontScale
         ) {
@@ -326,12 +340,10 @@ private fun NourAuthenticatedShell(
     )
 
     NourTheme(
-        darkTheme = profile?.darkModeEnabled ?: localSettings.darkModeEnabled,
         language = lang,
         fontScaleMultiplier = localSettings.fontScale
     ) {
         LiquidGlassBackdrop(
-            cosmeticTheme = profile?.cosmeticTheme ?: "emerald_sanctuary",
             modifier = Modifier.fillMaxSize()
         ) {
             if (showPolicyViewer) {
@@ -371,9 +383,9 @@ private fun NourAuthenticatedShell(
                                                 modifier = Modifier.testTag("topbar_owner_panel_button")
                                             ) {
                                                 Icon(
-                                                    imageVector = Icons.Rounded.AdminPanelSettings,
+                                                    imageVector = Icons.Outlined.AdminPanelSettings,
                                                     contentDescription = "لوحة تحكم المالك",
-                                                    tint = XWhite
+                                                    tint = MaterialTheme.colorScheme.primary
                                                 )
                                             }
                                         }
@@ -382,9 +394,9 @@ private fun NourAuthenticatedShell(
                                             modifier = Modifier.testTag("topbar_search_button")
                                         ) {
                                             Icon(
-                                                imageVector = Icons.Rounded.Search,
+                                                imageVector = Icons.Outlined.Search,
                                                 contentDescription = NourStrings.navSearch(lang),
-                                                tint = XWhite
+                                                tint = MaterialTheme.colorScheme.primary
                                             )
                                         }
                                         IconButton(
@@ -392,9 +404,9 @@ private fun NourAuthenticatedShell(
                                             modifier = Modifier.testTag("topbar_learn_button")
                                         ) {
                                             Icon(
-                                                imageVector = Icons.Rounded.School,
+                                                imageVector = Icons.Outlined.School,
                                                 contentDescription = NourStrings.navLearn(lang),
-                                                tint = XWhite
+                                                tint = MaterialTheme.colorScheme.primary
                                             )
                                         }
                                         IconButton(
@@ -402,28 +414,28 @@ private fun NourAuthenticatedShell(
                                             modifier = Modifier.testTag("topbar_reminders_button")
                                         ) {
                                             Icon(
-                                                imageVector = Icons.Rounded.NotificationsActive,
+                                                imageVector = Icons.Outlined.NotificationsActive,
                                                 contentDescription = NourStrings.navReminders(lang),
-                                                tint = XWhite
+                                                tint = MaterialTheme.colorScheme.primary
                                             )
                                         }
                                     },
                                     colors = TopAppBarDefaults.topAppBarColors(
-                                        containerColor = XBlack,
-                                        titleContentColor = XWhite,
-                                        actionIconContentColor = XWhite
+                                        containerColor = MaterialTheme.colorScheme.background,
+                                        titleContentColor = MaterialTheme.colorScheme.onBackground,
+                                        actionIconContentColor = MaterialTheme.colorScheme.primary
                                     )
                                 )
-                                HorizontalDivider(thickness = 1.dp, color = XBorderGray)
+                                HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outline)
                             }
                         }
                     },
                     bottomBar = {
                         if (!useRail && !isFullScreenQuranReader) {
                             Column {
-                                HorizontalDivider(thickness = 1.dp, color = XBorderGray)
+                                HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outline)
                                 NavigationBar(
-                                    containerColor = XBlack,
+                                    containerColor = MaterialTheme.colorScheme.background,
                                     tonalElevation = 0.dp
                                 ) {
                                     primaryNavItems.forEach { dest ->
@@ -435,7 +447,13 @@ private fun NourAuthenticatedShell(
                                                 }
                                                 currentDestination = dest
                                             },
-                                            icon = { Icon(dest.icon, contentDescription = dest.label(lang)) },
+                                            icon = {
+                                                val selected = currentDestination == dest
+                                                Icon(
+                                                    if (selected) dest.activeIcon else dest.inactiveIcon,
+                                                    contentDescription = dest.label(lang)
+                                                )
+                                            },
                                             label = { Text(dest.label(lang), maxLines = 1) },
                                             colors = NavigationBarItemDefaults.colors(
                                                 selectedIconColor = XWhite,
@@ -459,7 +477,7 @@ private fun NourAuthenticatedShell(
                     ) {
                         if (useRail && !isFullScreenQuranReader && currentDestination != NourDestination.OWNER_PANEL) {
                             NavigationRail(
-                                containerColor = XBlack
+                                containerColor = MaterialTheme.colorScheme.background
                             ) {
                                 NourDestination.entries
                                     .filter { it != NourDestination.OWNER_PANEL || isAdmin }
@@ -467,7 +485,13 @@ private fun NourAuthenticatedShell(
                                         NavigationRailItem(
                                             selected = currentDestination == dest,
                                             onClick = { currentDestination = dest },
-                                            icon = { Icon(dest.icon, contentDescription = dest.label(lang)) },
+                                            icon = {
+                                                val selected = currentDestination == dest
+                                                Icon(
+                                                    if (selected) dest.activeIcon else dest.inactiveIcon,
+                                                    contentDescription = dest.label(lang)
+                                                )
+                                            },
                                             label = { Text(dest.label(lang)) },
                                             colors = NavigationRailItemDefaults.colors(
                                                 selectedIconColor = XWhite,
@@ -479,7 +503,7 @@ private fun NourAuthenticatedShell(
                                         )
                                     }
                             }
-                            VerticalDivider(thickness = 1.dp, color = XBorderGray)
+                            VerticalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outline)
                         }
 
                         Column(modifier = Modifier.weight(1f)) {
@@ -574,6 +598,8 @@ private fun NourAuthenticatedShell(
                                         readerFontSizeSp = localSettings.quranFontSizeSp,
                                         readerLineHeightMult = localSettings.quranLineHeightMult,
                                         readerTheme = localSettings.quranReaderTheme,
+                                        displayMode = localSettings.quranDisplayMode,
+                                        onChangeDisplayMode = viewModel::setQuranDisplayMode,
                                         onSaveReaderStyle = viewModel::saveQuranReaderStyle,
                                         audioState = quranAudioState,
                                         onAudioPlayPause = viewModel::audioPlayOrPause,

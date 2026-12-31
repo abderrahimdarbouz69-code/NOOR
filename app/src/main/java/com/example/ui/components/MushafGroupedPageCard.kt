@@ -210,12 +210,12 @@ fun MushafGroupedPageCard(
                     if (activeWordInThisPage != null) {
                         val (wordAyah, explanation) = activeWordInThisPage
                         Surface(
-                            shape = RoundedCornerShape(14.dp),
+                            shape = RoundedCornerShape(8.dp),
                             color = palette.surfaceHighlight,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(top = 10.dp, bottom = 4.dp)
-                                .border(1.dp, palette.gold.copy(alpha = 0.45f), RoundedCornerShape(14.dp))
+                                .border(1.dp, palette.divider, RoundedCornerShape(8.dp))
                                 .testTag("inline_word_meaning_card")
                         ) {
                             Column(modifier = Modifier.padding(12.dp)) {
@@ -403,15 +403,15 @@ fun MushafGroupedPageCard(
                                     TafsirScholar.entries.forEach { scholar ->
                                         val isCurrent = selectedScholar == scholar
                                         Surface(
-                                            shape = RoundedCornerShape(50),
-                                            color = if (isCurrent) palette.accent.copy(alpha = 0.22f) else palette.surface,
+                                            shape = RoundedCornerShape(6.dp),
+                                            color = if (isCurrent) palette.surfaceHighlight else palette.surface,
                                             modifier = Modifier
                                                 .border(
                                                     width = 1.dp,
                                                     color = if (isCurrent) palette.accent else palette.divider,
-                                                    shape = RoundedCornerShape(50)
+                                                    shape = RoundedCornerShape(6.dp)
                                                 )
-                                                .clip(RoundedCornerShape(50))
+                                                .clip(RoundedCornerShape(6.dp))
                                                 .clickable { onSelectScholar(scholar) }
                                         ) {
                                             Text(
@@ -650,8 +650,9 @@ private fun ContinuousAyahFlowBlock(
             Row(
                 modifier = Modifier
                     .padding(top = 4.dp)
-                    .clip(RoundedCornerShape(50))
-                    .background(palette.gold.copy(alpha = 0.16f))
+                    .border(1.dp, palette.divider, RoundedCornerShape(6.dp))
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(palette.surfaceHighlight)
                     .padding(horizontal = 10.dp, vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp)

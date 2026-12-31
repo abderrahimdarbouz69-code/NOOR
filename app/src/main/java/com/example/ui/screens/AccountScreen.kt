@@ -34,7 +34,6 @@ import androidx.compose.material.icons.rounded.HistoryEdu
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.NotificationsActive
-import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.PlayCircle
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.Settings
@@ -85,6 +84,9 @@ import com.example.ui.components.ProfileQrDialog
 import com.example.ui.components.SettingsPrivacySection
 import com.example.ui.components.SocialProfileHeaderCard
 import com.example.ui.components.VerifiedIslamicBadge
+import com.example.ui.components.XButtonDefaults
+import com.example.ui.components.xFilterChipBorder
+import com.example.ui.components.xFilterChipColors
 import com.example.ui.theme.AmiriFontFamily
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
@@ -230,6 +232,9 @@ fun AccountScreen(
                         }
                         Button(
                             onClick = onOpenOwnerPanel,
+                            shape = XButtonDefaults.shape,
+                            colors = XButtonDefaults.primaryColors(),
+                            border = XButtonDefaults.primaryBorder(),
                             modifier = Modifier.testTag("account_open_owner_panel_btn")
                         ) {
                             Text("فتح")
@@ -251,18 +256,27 @@ fun AccountScreen(
                     selected = selectedProfileTab == 0,
                     onClick = { selectedProfileTab = 0 },
                     label = { Text("المنشورات (${myPosts.size})") },
+                    shape = RoundedCornerShape(6.dp),
+                    colors = xFilterChipColors(),
+                    border = xFilterChipBorder(selected = selectedProfileTab == 0),
                     modifier = Modifier.testTag("profile_tab_posts")
                 )
                 FilterChip(
                     selected = selectedProfileTab == 1,
                     onClick = { selectedProfileTab = 1 },
                     label = { Text("المرئيات (${myVideos.size})") },
+                    shape = RoundedCornerShape(6.dp),
+                    colors = xFilterChipColors(),
+                    border = xFilterChipBorder(selected = selectedProfileTab == 1),
                     modifier = Modifier.testTag("profile_tab_videos")
                 )
                 FilterChip(
                     selected = selectedProfileTab == 2,
                     onClick = { selectedProfileTab = 2 },
                     label = { Text("القصص (${myStories.size})") },
+                    shape = RoundedCornerShape(6.dp),
+                    colors = xFilterChipColors(),
+                    border = xFilterChipBorder(selected = selectedProfileTab == 2),
                     modifier = Modifier.testTag("profile_tab_stories")
                 )
                 FilterChip(
@@ -270,6 +284,9 @@ fun AccountScreen(
                     onClick = { selectedProfileTab = 3 },
                     leadingIcon = { Icon(Icons.Rounded.Lock, contentDescription = null, modifier = Modifier.size(14.dp)) },
                     label = { Text("المحفوظات (${bookmarks.size + watchLaterEntries.size})") },
+                    shape = RoundedCornerShape(6.dp),
+                    colors = xFilterChipColors(),
+                    border = xFilterChipBorder(selected = selectedProfileTab == 3),
                     modifier = Modifier.testTag("profile_tab_saved")
                 )
             }
@@ -464,13 +481,13 @@ fun AccountScreen(
                         Icon(Icons.Rounded.Settings, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                         Column {
                             Text(
-                                text = "الإعدادات والمظهر والخصوصية",
+                                text = "الإعدادات والخصوصية والأمان",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = "سلسلة $streak يوم • جميع المظاهر مجانية • اللغة • الأمان • استوديو المنشئ",
+                                text = "سلسلة $streak يوم • اللغة • الأمان • استوديو المنشئ",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -507,9 +524,9 @@ fun AccountScreen(
                         Spacer(modifier = Modifier.height(8.dp))
                         LinearProgressIndicator(
                             progress = { (streak.toFloat() / 30f).coerceIn(0f, 1f) },
-                            modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50)),
+                            modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(4.dp)),
                             color = MaterialTheme.colorScheme.secondary,
-                            trackColor = MaterialTheme.colorScheme.surfaceVariant
+                            trackColor = MaterialTheme.colorScheme.outline
                         )
                         Spacer(modifier = Modifier.height(10.dp))
                         NourPlatformRules.streakMilestones.forEach { milestone ->
@@ -531,31 +548,15 @@ fun AccountScreen(
                                 if (isClaimed) {
                                     VerifiedIslamicBadge(label = "تم التوثيق")
                                 } else {
-                                    Button(onClick = { onClaimMilestone(milestone) }, enabled = eligible, modifier = Modifier.testTag("claim_${milestone.id}")) {
+                                    Button(
+                                        onClick = { onClaimMilestone(milestone) },
+                                        enabled = eligible,
+                                        shape = XButtonDefaults.shape,
+                                        colors = XButtonDefaults.primaryColors(),
+                                        border = XButtonDefaults.primaryBorder(eligible),
+                                        modifier = Modifier.testTag("claim_${milestone.id}")
+                                    ) {
                                         Text("تسجيل")
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    // All Elegant Liquid Glass Themes — Unlocked Free for Everyone
-                    LiquidGlassCard(modifier = Modifier.fillMaxWidth()) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Icon(Icons.Rounded.Palette, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                            Text("المظاهر الأنيقة (مجانية للجميع)", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-                        }
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            NourPlatformRules.cosmeticThemes.chunked(2).forEach { pair ->
-                                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    pair.forEach { option ->
-                                        FilterChip(
-                                            selected = currentCosmetic == option.id,
-                                            onClick = { onUpdateAppearanceAndWellbeing(option.id, null, null, null) },
-                                            label = { Text(option.arabicName, maxLines = 1) },
-                                            modifier = Modifier.weight(1f)
-                                        )
                                     }
                                 }
                             }

@@ -215,6 +215,9 @@ fun CommunityVideoScreen(
                 ) {
                     Button(
                         onClick = { showUploadDialog = true },
+                        shape = com.example.ui.components.XButtonDefaults.shape,
+                        colors = com.example.ui.components.XButtonDefaults.primaryColors(),
+                        border = com.example.ui.components.XButtonDefaults.primaryBorder(),
                         modifier = Modifier
                             .weight(1f)
                             .testTag("open_upload_video_button")
@@ -225,6 +228,9 @@ fun CommunityVideoScreen(
                     }
                     OutlinedButton(
                         onClick = { showRulesDialog = true },
+                        shape = com.example.ui.components.XButtonDefaults.shape,
+                        colors = com.example.ui.components.XButtonDefaults.secondaryColors(),
+                        border = com.example.ui.components.XButtonDefaults.secondaryBorder(),
                         modifier = Modifier.testTag("community_policy_chip")
                     ) {
                         Icon(Icons.Rounded.Shield, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -385,7 +391,12 @@ fun CommunityVideoScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     textAlign = TextAlign.Center
                                 )
-                                Button(onClick = { showUploadDialog = true }) {
+                                Button(
+                                    onClick = { showUploadDialog = true },
+                                    shape = com.example.ui.components.XButtonDefaults.shape,
+                                    colors = com.example.ui.components.XButtonDefaults.primaryColors(),
+                                    border = com.example.ui.components.XButtonDefaults.primaryBorder()
+                                ) {
                                     Text("إضافة أول فيديو")
                                 }
                             }
@@ -520,21 +531,21 @@ private fun VideoFeedCard(
                 .fillMaxWidth()
                 .aspectRatio(if (isShort) 4f / 3f else 16f / 9f)
                 .clip(RoundedCornerShape(8.dp))
-                .background(Color.Black)
+                .background(MaterialTheme.colorScheme.background)
                 .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp)),
             contentAlignment = Alignment.Center
         ) {
             Surface(
                 shape = CircleShape,
                 color = Color.Transparent,
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color.White),
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
                 modifier = Modifier.size(52.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
                         imageVector = Icons.Rounded.PlayArrow,
                         contentDescription = "تشغيل الفيديو",
-                        tint = Color.White,
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(30.dp)
                     )
                 }
@@ -619,12 +630,9 @@ private fun VideoFeedCard(
                 VerifiedIslamicBadge(label = "موثق إسلامياً", isGold = true)
             }
             Surface(
-                shape = RoundedCornerShape(50),
-                color = if (video.contentLabel == "verified_source") {
-                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)
-                } else {
-                    MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f)
-                }
+                shape = RoundedCornerShape(4.dp),
+                color = Color.Transparent,
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
             ) {
                 Text(
                     text = if (video.contentLabel == "verified_source") "معلومة بمصدر موثق" else "رأي / تأمل شخصي",

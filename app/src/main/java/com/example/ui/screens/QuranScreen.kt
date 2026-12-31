@@ -68,6 +68,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.local.QuranAudioState
+import com.example.data.local.QuranDisplayMode
 import com.example.data.local.QuranReaderTheme
 import com.example.data.local.QuranReciter
 import com.example.model.BookmarkType
@@ -80,12 +81,17 @@ import com.example.model.UserBookmark
 import com.example.model.WordExplanation
 import com.example.ui.components.MushafGroupedPageCard
 import com.example.ui.components.QuranAudioPlayerBar
+import com.example.ui.components.QuranAyahCard
 import com.example.ui.components.QuranReaderSettingsSheet
 import com.example.ui.components.SurahIndexModalSheet
 import com.example.ui.components.TafsirFullPageScreen
+import com.example.ui.components.XButtonDefaults
 import com.example.ui.components.groupAyahsIntoMushafPages
 import com.example.ui.components.paletteForQuranTheme
 import com.example.ui.components.toArabicIndicDigits
+import com.example.ui.components.xFilterChipBorder
+import com.example.ui.components.xFilterChipColors
+import com.example.ui.components.xTextFieldColors
 import com.example.ui.theme.AmiriFontFamily
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
@@ -115,7 +121,9 @@ fun QuranScreen(
     onSaveLastReadPosition: (surahNumber: Int, ayahNumber: Int) -> Unit = { _, _ -> },
     readerFontSizeSp: Float = 26f,
     readerLineHeightMult: Float = 1.95f,
-    readerTheme: QuranReaderTheme = QuranReaderTheme.DARK_EMERALD,
+    readerTheme: QuranReaderTheme = QuranReaderTheme.AMOLED_NIGHT,
+    displayMode: QuranDisplayMode = QuranDisplayMode.GROUPED_MUSHAF,
+    onChangeDisplayMode: (QuranDisplayMode) -> Unit = {},
     onSaveReaderStyle: (fontSizeSp: Float?, lineHeightMult: Float?, theme: QuranReaderTheme?) -> Unit = { _, _, _ -> },
     audioState: QuranAudioState? = null,
     onAudioPlayPause: () -> Unit = {},
@@ -162,6 +170,7 @@ fun QuranScreen(
     // Per-verse inline Tafsir state (supports MULTIPLE verses open simultaneously inside the connected Surah!)
     var openTafsirKeys by remember(selectedSurah.number) { mutableStateOf<Set<String>>(emptySet()) }
     var expandedTafsirKeys by remember(selectedSurah.number) { mutableStateOf<Set<String>>(emptySet()) }
+    var wordPickerKeys by remember(selectedSurah.number) { mutableStateOf<Set<String>>(emptySet()) }
     var activeWordSelection by remember(selectedSurah.number) { mutableStateOf<Pair<QuranAyah, WordExplanation>?>(null) }
     var fullTafsirAyahKey by remember(selectedSurah.number) { mutableStateOf<String?>(null) }
 
@@ -186,19 +195,31 @@ fun QuranScreen(
     val showBismillahBanner = selectedSurah.number != 1 && selectedSurah.number != 9 && verseSearchQuery.isBlank()
     val headerItemsCount = 1 + (if (showBismillahBanner) 1 else 0) // 1 for top meta/progress card
 
-    val currentVisibleAyahNumber by remember(groupedPages, headerItemsCount) {
+    val currentVisibleAyahNumber by remember(groupedPages, filteredAyahs, displayMode, headerItemsCount) {
         derivedStateOf {
-            if (groupedPages.isEmpty()) 1
-            else {
-                val pageIdx = (listState.firstVisibleItemIndex - headerItemsCount)
-                    .coerceIn(0, groupedPages.lastIndex)
-                groupedPages[pageIdx].ayahs.firstOrNull()?.ayahNumber ?: 1
+            when (displayMode) {
+                QuranDisplayMode.GROUPED_MUSHAF -> {
+                    if (groupedPages.isEmpty()) 1
+                    else {
+                        val pageIdx = (listState.firstVisibleItemIndex - headerItemsCount)
+                            .coerceIn(0, groupedPages.lastIndex)
+                        groupedPages[pageIdx].ayahs.firstOrNull()?.ayahNumber ?: 1
+                    }
+                }
+                QuranDisplayMode.VERSE_BY_VERSE -> {
+                    if (filteredAyahs.isEmpty()) 1
+                    else {
+                        val verseIdx = (listState.firstVisibleItemIndex - headerItemsCount)
+                            .coerceIn(0, filteredAyahs.lastIndex)
+                        filteredAyahs[verseIdx].ayahNumber
+                    }
+                }
             }
         }
     }
 
     // Automatically persist reading position (debounced so scrolling stays silky-smooth)
-    LaunchedEffect(listState, selectedSurah.number, verseSearchQuery, activeAyahs.size) {
+    LaunchedEffect(listState, selectedSurah.number, verseSearchQuery, activeAyahs.size, displayMode) {
         if (activeAyahs.isEmpty() || verseSearchQuery.isNotBlank()) return@LaunchedEffect
         snapshotFlow { currentVisibleAyahNumber }
             .distinctUntilChanged()
@@ -208,16 +229,29 @@ fun QuranScreen(
             }
     }
 
-    // Handle pending jump-to-verse (from Resume or Surah Index sheet)
-    LaunchedEffect(pendingJumpAyahNumber, groupedPages.size) {
+    // Handle pending jump-to-verse (from Resume, Surah Index sheet, or switching reading mode)
+    LaunchedEffect(pendingJumpAyahNumber, displayMode, groupedPages.size, filteredAyahs.size) {
         val targetAyah = pendingJumpAyahNumber ?: return@LaunchedEffect
-        if (groupedPages.isNotEmpty()) {
-            val pageIdx = groupedPages.indexOfFirst { page ->
-                page.ayahs.any { it.ayahNumber == targetAyah }
+        when (displayMode) {
+            QuranDisplayMode.GROUPED_MUSHAF -> {
+                if (groupedPages.isNotEmpty()) {
+                    val pageIdx = groupedPages.indexOfFirst { page ->
+                        page.ayahs.any { it.ayahNumber == targetAyah }
+                    }
+                    if (pageIdx >= 0) {
+                        listState.scrollToItem(pageIdx + headerItemsCount)
+                        pendingJumpAyahNumber = null
+                    }
+                }
             }
-            if (pageIdx >= 0) {
-                listState.animateScrollToItem(pageIdx + headerItemsCount)
-                pendingJumpAyahNumber = null
+            QuranDisplayMode.VERSE_BY_VERSE -> {
+                if (filteredAyahs.isNotEmpty()) {
+                    val verseIdx = filteredAyahs.indexOfFirst { it.ayahNumber == targetAyah }
+                    if (verseIdx >= 0) {
+                        listState.scrollToItem(verseIdx + headerItemsCount)
+                        pendingJumpAyahNumber = null
+                    }
+                }
             }
         }
     }
@@ -429,7 +463,8 @@ fun QuranScreen(
                                 }
                             },
                             singleLine = true,
-                            shape = RoundedCornerShape(14.dp),
+                            shape = RoundedCornerShape(8.dp),
+                            colors = xTextFieldColors(),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 14.dp, vertical = 8.dp)
@@ -491,7 +526,12 @@ fun QuranScreen(
                     Box(modifier = Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text(ayahsState.message, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
-                            Button(onClick = { onSelectSurah(selectedSurah.number) }) {
+                            Button(
+                                onClick = { onSelectSurah(selectedSurah.number) },
+                                shape = XButtonDefaults.shape,
+                                colors = XButtonDefaults.primaryColors(),
+                                border = XButtonDefaults.primaryBorder()
+                            ) {
                                 Text("إعادة المحاولة")
                             }
                         }
@@ -541,11 +581,12 @@ fun QuranScreen(
                                     if (savedHere || savedElsewhere) {
                                         val savedSurahName = allSurahs.firstOrNull { it.number == lastReadSurah }?.arabicName ?: "الفاتحة"
                                         Surface(
-                                            shape = RoundedCornerShape(12.dp),
-                                            color = palette.accent.copy(alpha = 0.14f),
+                                            shape = RoundedCornerShape(8.dp),
+                                            color = palette.surfaceHighlight,
                                             modifier = Modifier
                                                 .fillMaxWidth()
-                                                .clip(RoundedCornerShape(12.dp))
+                                                .border(1.dp, palette.divider, RoundedCornerShape(8.dp))
+                                                .clip(RoundedCornerShape(8.dp))
                                                 .clickable {
                                                     if (savedHere) {
                                                         pendingJumpAyahNumber = lastReadAyah
@@ -574,6 +615,40 @@ fun QuranScreen(
                                         }
                                     }
 
+                                    // Display Mode Switcher (Grouped Mushaf vs Verse-by-Verse) preserving reading position
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        QuranDisplayMode.entries.forEach { mode ->
+                                            val selected = displayMode == mode
+                                            FilterChip(
+                                                selected = selected,
+                                                onClick = {
+                                                    if (displayMode != mode) {
+                                                        val anchor = currentVisibleAyahNumber
+                                                        onChangeDisplayMode(mode)
+                                                        pendingJumpAyahNumber = anchor
+                                                    }
+                                                },
+                                                label = {
+                                                    Text(
+                                                        text = mode.arabicLabel,
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        maxLines = 1
+                                                    )
+                                                },
+                                                shape = RoundedCornerShape(6.dp),
+                                                colors = xFilterChipColors(),
+                                                border = xFilterChipBorder(selected = selected),
+                                                modifier = Modifier
+                                                    .weight(1f)
+                                                    .testTag("quran_mode_${mode.id}")
+                                            )
+                                        }
+                                    }
+
                                     Row(
                                         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -583,6 +658,9 @@ fun QuranScreen(
                                             selected = false,
                                             onClick = { onMarkGoalProgress(5) },
                                             label = { Text("الورد اليومي: $versesReadToday/$dailyQuranGoal (+5)", style = MaterialTheme.typography.labelSmall) },
+                                            shape = RoundedCornerShape(6.dp),
+                                            colors = xFilterChipColors(),
+                                            border = xFilterChipBorder(selected = false),
                                             modifier = Modifier.testTag("quran_goal_add_5")
                                         )
                                         if (openTafsirKeys.isNotEmpty()) {
@@ -590,12 +668,19 @@ fun QuranScreen(
                                                 selected = true,
                                                 onClick = { openTafsirKeys = emptySet() },
                                                 label = { Text("إغلاق التفاسير (${openTafsirKeys.size})", style = MaterialTheme.typography.labelSmall) },
+                                                shape = RoundedCornerShape(6.dp),
+                                                colors = xFilterChipColors(),
+                                                border = xFilterChipBorder(selected = true),
                                                 modifier = Modifier.testTag("close_all_tafsirs_btn")
                                             )
                                         }
                                     }
                                     Text(
-                                        text = "السورة متصلة — اضغط على كلمة لمعناها، اضغط مرتين على الآية (أو علامة رقمها) لعرض التفسير مباشرة أسفلها أو في صفحة التفسير الكاملة.",
+                                        text = if (displayMode == QuranDisplayMode.GROUPED_MUSHAF) {
+                                            "وضع المصحف المتصل — اضغط على كلمة لمعناها، واضغط مرتين على الآية أو رقمها لعرض التفسير مباشرة أسفلها."
+                                        } else {
+                                            "وضع آية بآية — اختر أي آية لعرض تفسيرها المعتمد، ومعاني كلماتها، وحفظها بسهولة."
+                                        },
                                         style = MaterialTheme.typography.labelSmall,
                                         color = palette.secondaryText
                                     )
@@ -636,7 +721,7 @@ fun QuranScreen(
                                     modifier = Modifier.fillMaxWidth().padding(24.dp)
                                 )
                             }
-                        } else {
+                        } else if (displayMode == QuranDisplayMode.GROUPED_MUSHAF) {
                             // Continuous connected Mushaf pages (short Surahs in 1 seamless block; long Surahs in smooth 16-verse pages)
                             items(
                                 items = groupedPages,
@@ -696,6 +781,73 @@ fun QuranScreen(
                                     }
                                 )
                             }
+                        } else {
+                            // Verse-by-Verse organized mode with inline Tafsir immediately underneath each verse
+                            items(
+                                items = filteredAyahs,
+                                key = { ayah -> "${selectedSurah.number}_ayah_${ayah.ayahNumber}_${verseSearchQuery}" }
+                            ) { ayah ->
+                                val refKey = ayah.referenceKey
+                                QuranAyahCard(
+                                    ayah = ayah,
+                                    surahName = selectedSurah.arabicName,
+                                    selectedScholar = selectedScholar,
+                                    isTafsirOpen = refKey in openTafsirKeys,
+                                    isTafsirExpanded = refKey in expandedTafsirKeys,
+                                    isBookmarked = refKey in bookmarkedKeys,
+                                    showWordPicker = refKey in wordPickerKeys,
+                                    activeWordExplanation = activeWordSelection?.takeIf { it.first.referenceKey == refKey }?.second,
+                                    translationEdition = translationEdition,
+                                    translationText = translationsMap[ayah.ayahNumber],
+                                    fontSizeSp = readerFontSizeSp,
+                                    lineHeightMult = readerLineHeightMult,
+                                    palette = palette,
+                                    onToggleTafsir = {
+                                        openTafsirKeys = if (refKey in openTafsirKeys) {
+                                            openTafsirKeys - refKey
+                                        } else {
+                                            openTafsirKeys + refKey
+                                        }
+                                    },
+                                    onToggleTafsirExpand = {
+                                        expandedTafsirKeys = if (refKey in expandedTafsirKeys) {
+                                            expandedTafsirKeys - refKey
+                                        } else {
+                                            expandedTafsirKeys + refKey
+                                        }
+                                    },
+                                    onCloseTafsir = {
+                                        openTafsirKeys = openTafsirKeys - refKey
+                                    },
+                                    onSelectScholar = onSelectScholar,
+                                    onToggleWordPicker = {
+                                        wordPickerKeys = if (refKey in wordPickerKeys) {
+                                            wordPickerKeys - refKey
+                                        } else {
+                                            wordPickerKeys + refKey
+                                        }
+                                    },
+                                    onExplainWord = { word ->
+                                        activeWordSelection = ayah to onExplainWord(word)
+                                    },
+                                    onDismissWord = {
+                                        if (activeWordSelection?.first?.referenceKey == refKey) {
+                                            activeWordSelection = null
+                                        }
+                                    },
+                                    onToggleBookmark = {
+                                        val scholarTafsir = ayah.tafsirs[selectedScholar]
+                                            ?: ayah.tafsirs.values.firstOrNull()
+                                        onToggleBookmark(
+                                            BookmarkType.QURAN,
+                                            refKey,
+                                            "سورة ${selectedSurah.arabicName} — آية ${toArabicIndicDigits(ayah.ayahNumber)}",
+                                            ayah.text,
+                                            scholarTafsir?.sourceBook ?: selectedScholar.arabicName
+                                        )
+                                    }
+                                )
+                            }
                         }
 
                         // Next / Previous Surah Footer Navigation
@@ -713,6 +865,9 @@ fun QuranScreen(
                                                 onSelectSurah(selectedSurah.number - 1)
                                                 scope.launch { listState.scrollToItem(0) }
                                             },
+                                            shape = XButtonDefaults.shape,
+                                            colors = XButtonDefaults.secondaryColors(),
+                                            border = XButtonDefaults.secondaryBorder(),
                                             modifier = Modifier.weight(1f)
                                         ) {
                                             Text("السابقة: ${prev?.arabicName ?: ""}", maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -725,6 +880,9 @@ fun QuranScreen(
                                                 onSelectSurah(selectedSurah.number + 1)
                                                 scope.launch { listState.scrollToItem(0) }
                                             },
+                                            shape = XButtonDefaults.shape,
+                                            colors = XButtonDefaults.primaryColors(),
+                                            border = XButtonDefaults.primaryBorder(),
                                             modifier = Modifier.weight(1f)
                                         ) {
                                             Text("التالية: ${next?.arabicName ?: ""}", maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -769,11 +927,18 @@ fun QuranScreen(
             fontSizeSp = readerFontSizeSp,
             lineHeightMult = readerLineHeightMult,
             readerTheme = readerTheme,
+            displayMode = displayMode,
             selectedScholar = selectedScholar,
             translationEdition = translationEdition,
             onChangeFontSize = { onSaveReaderStyle(it, null, null) },
             onChangeLineHeight = { onSaveReaderStyle(null, it, null) },
-            onChangeTheme = { onSaveReaderStyle(null, null, it) },
+            onChangeDisplayMode = { newMode ->
+                if (displayMode != newMode) {
+                    val anchor = currentVisibleAyahNumber
+                    onChangeDisplayMode(newMode)
+                    pendingJumpAyahNumber = anchor
+                }
+            },
             onSelectScholar = onSelectScholar,
             onSelectTranslation = onSelectTranslation,
             onDismiss = { showSettingsSheet = false }

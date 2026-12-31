@@ -243,14 +243,14 @@ fun PrayerCalendarScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         // Offline Automatic Mode Badge (zero internet / zero GPS required)
                         Surface(
-                            shape = RoundedCornerShape(14.dp),
-                            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f),
+                            shape = RoundedCornerShape(8.dp),
+                            color = androidx.compose.ui.graphics.Color.Transparent,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .border(
                                     width = 1.dp,
-                                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f),
-                                    shape = RoundedCornerShape(14.dp)
+                                    color = MaterialTheme.colorScheme.outline,
+                                    shape = RoundedCornerShape(8.dp)
                                 )
                                 .testTag("offline_auto_adhan_badge")
                         ) {

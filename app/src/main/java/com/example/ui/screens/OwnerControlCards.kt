@@ -199,6 +199,9 @@ internal fun OwnerUserCard(
                     if (isBanned) {
                         Button(
                             onClick = { onSetBan(false, "") },
+                            shape = com.example.ui.components.XButtonDefaults.shape,
+                            colors = com.example.ui.components.XButtonDefaults.primaryColors(),
+                            border = com.example.ui.components.XButtonDefaults.primaryBorder(),
                             modifier = Modifier.weight(1f)
                         ) {
                             Icon(Icons.Rounded.CheckCircle, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -208,21 +211,26 @@ internal fun OwnerUserCard(
                     } else {
                         OutlinedButton(
                             onClick = { showBanDialog = true },
+                            shape = com.example.ui.components.XButtonDefaults.shape,
+                            colors = com.example.ui.components.XButtonDefaults.secondaryColors(),
+                            border = com.example.ui.components.XButtonDefaults.secondaryBorder(),
                             modifier = Modifier.weight(1f)
                         ) {
                             Icon(
                                 Icons.Rounded.Block,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.error,
+                                tint = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(Modifier.size(4.dp))
-                            Text("حظر", color = MaterialTheme.colorScheme.error, maxLines = 1)
+                            Text("حظر", color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
                         }
                     }
                     OutlinedButton(
                         onClick = { showDeleteDialog = true },
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                        shape = com.example.ui.components.XButtonDefaults.shape,
+                        colors = com.example.ui.components.XButtonDefaults.secondaryColors(),
+                        border = com.example.ui.components.XButtonDefaults.secondaryBorder(),
                         modifier = Modifier.testTag("owner_delete_user_btn")
                     ) {
                         Icon(Icons.Rounded.Delete, contentDescription = "حذف بيانات الحساب", modifier = Modifier.size(16.dp))
@@ -235,6 +243,10 @@ internal fun OwnerUserCard(
     if (showBanDialog) {
         AlertDialog(
             onDismissRequest = { showBanDialog = false },
+            containerColor = com.example.ui.theme.XBlack,
+            titleContentColor = com.example.ui.theme.XWhite,
+            textContentColor = com.example.ui.theme.XWhite,
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
             title = { Text("حظر حساب ${user.displayName}") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -247,6 +259,8 @@ internal fun OwnerUserCard(
                         onValueChange = { banReason = it },
                         label = { Text("سبب الحظر") },
                         singleLine = false,
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+                        colors = com.example.ui.components.xTextFieldColors(),
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -257,7 +271,9 @@ internal fun OwnerUserCard(
                         onSetBan(true, banReason)
                         showBanDialog = false
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                    shape = com.example.ui.components.XButtonDefaults.shape,
+                    colors = com.example.ui.components.XButtonDefaults.primaryColors(),
+                    border = com.example.ui.components.XButtonDefaults.primaryBorder()
                 ) {
                     Text("تأكيد الحظر")
                 }
@@ -271,6 +287,10 @@ internal fun OwnerUserCard(
     if (showDeleteDialog) {
         AlertDialog(
             onDismissRequest = { showDeleteDialog = false },
+            containerColor = com.example.ui.theme.XBlack,
+            titleContentColor = com.example.ui.theme.XWhite,
+            textContentColor = com.example.ui.theme.XWhite,
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
             title = { Text("حذف بيانات حساب ${user.displayName}؟") },
             text = {
                 Text(
@@ -284,7 +304,9 @@ internal fun OwnerUserCard(
                         onDeleteData()
                         showDeleteDialog = false
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                    shape = com.example.ui.components.XButtonDefaults.shape,
+                    colors = com.example.ui.components.XButtonDefaults.primaryColors(),
+                    border = com.example.ui.components.XButtonDefaults.primaryBorder()
                 ) {
                     Text("حذف البيانات نهائياً")
                 }
@@ -450,6 +472,8 @@ internal fun OwnerReportCard(
                 onValueChange = { noteText = it },
                 label = { Text("ملاحظة قرار المالك") },
                 singleLine = true,
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+                colors = com.example.ui.components.xTextFieldColors(),
                 modifier = Modifier.fillMaxWidth()
             )
             Row(
@@ -458,10 +482,16 @@ internal fun OwnerReportCard(
             ) {
                 Button(
                     onClick = { onResolve("resolved", noteText.ifBlank { "تمت المعالجة من إدارة نور" }) },
+                    shape = com.example.ui.components.XButtonDefaults.shape,
+                    colors = com.example.ui.components.XButtonDefaults.primaryColors(),
+                    border = com.example.ui.components.XButtonDefaults.primaryBorder(),
                     modifier = Modifier.weight(1f)
                 ) { Text("معالجة", maxLines = 1) }
                 OutlinedButton(
                     onClick = { onResolve("dismissed", noteText.ifBlank { "أُغلق بعد المراجعة" }) },
+                    shape = com.example.ui.components.XButtonDefaults.shape,
+                    colors = com.example.ui.components.XButtonDefaults.secondaryColors(),
+                    border = com.example.ui.components.XButtonDefaults.secondaryBorder(),
                     modifier = Modifier.weight(1f)
                 ) { Text("إغلاق", maxLines = 1) }
             }
@@ -504,6 +534,8 @@ internal fun OwnerTicketCard(
                 onValueChange = { replyText = it },
                 label = { Text("رد الإدارة للمستخدم") },
                 singleLine = true,
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+                colors = com.example.ui.components.xTextFieldColors(),
                 modifier = Modifier.fillMaxWidth()
             )
             Row(
@@ -512,6 +544,9 @@ internal fun OwnerTicketCard(
             ) {
                 Button(
                     onClick = { onResolve("resolved", replyText.ifBlank { "تمت متابعة طلبك بنجاح، جزاك الله خيراً." }) },
+                    shape = com.example.ui.components.XButtonDefaults.shape,
+                    colors = com.example.ui.components.XButtonDefaults.primaryColors(),
+                    border = com.example.ui.components.XButtonDefaults.primaryBorder(),
                     modifier = Modifier.weight(1f)
                 ) { Text("إرسال الرد وحل التذكرة", maxLines = 1) }
             }

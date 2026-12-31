@@ -170,6 +170,9 @@ fun SocialPostsFeedSection(
             ) {
                 OutlinedButton(
                     onClick = { onSaveDraft(bodyInput) },
+                    shape = XButtonDefaults.shape,
+                    colors = XButtonDefaults.secondaryColors(),
+                    border = XButtonDefaults.secondaryBorder(),
                     modifier = Modifier.testTag("save_post_draft_button")
                 ) {
                     Icon(Icons.Rounded.Save, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -191,6 +194,9 @@ fun SocialPostsFeedSection(
                             }
                         }
                     },
+                    shape = XButtonDefaults.shape,
+                    colors = XButtonDefaults.primaryColors(),
+                    border = XButtonDefaults.primaryBorder(),
                     modifier = Modifier.weight(1f).testTag("publish_post_button")
                 ) {
                     Text("نشر الآن")

@@ -52,10 +52,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.data.local.QuranDisplayMode
 import com.example.data.local.QuranReaderTheme
 import com.example.model.SurahSummary
 import com.example.model.TafsirScholar
 import com.example.ui.theme.AmiriFontFamily
+import com.example.ui.theme.XBlack
+import com.example.ui.theme.XBorderGray
+import com.example.ui.theme.XSubtleSurface
+import com.example.ui.theme.XWhite
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -83,7 +88,9 @@ fun SurahIndexModalSheet(
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = sheetState
+        sheetState = sheetState,
+        containerColor = XBlack,
+        contentColor = XWhite
     ) {
         Column(
             modifier = Modifier
@@ -114,11 +121,12 @@ fun SurahIndexModalSheet(
                 allSurahs.firstOrNull { it.number == lastReadSurah }?.arabicName ?: "الفاتحة"
             }
             Surface(
-                shape = RoundedCornerShape(14.dp),
-                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+                shape = RoundedCornerShape(8.dp),
+                color = XSubtleSurface,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
+                    .border(1.dp, XBorderGray, RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(8.dp))
                     .clickable {
                         onResumeLastRead()
                         onDismiss()
@@ -155,7 +163,8 @@ fun SurahIndexModalSheet(
                     label = { Text("الانتقال لآية في ${selectedSurah.arabicName} (1–${selectedSurah.ayahCount})") },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(8.dp),
+                    colors = xTextFieldColors(),
                     modifier = Modifier.weight(1f).testTag("jump_to_verse_input")
                 )
                 Button(
@@ -167,6 +176,9 @@ fun SurahIndexModalSheet(
                         }
                     },
                     enabled = verseJumpText.toIntOrNull()?.let { it in 1..selectedSurah.ayahCount } == true,
+                    shape = XButtonDefaults.shape,
+                    colors = XButtonDefaults.primaryColors(),
+                    border = XButtonDefaults.primaryBorder(verseJumpText.toIntOrNull()?.let { it in 1..selectedSurah.ayahCount } == true),
                     modifier = Modifier.testTag("jump_to_verse_btn")
                 ) {
                     Text("انتقال")
@@ -189,7 +201,8 @@ fun SurahIndexModalSheet(
                     }
                 },
                 singleLine = true,
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(8.dp),
+                colors = xTextFieldColors(),
                 modifier = Modifier.fillMaxWidth().testTag("quran_search_input")
             )
 
@@ -202,12 +215,12 @@ fun SurahIndexModalSheet(
                 items(filtered, key = { it.number }) { surah ->
                     val isSelected = surah.number == selectedSurah.number
                     Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
-                        else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
+                        shape = RoundedCornerShape(8.dp),
+                        color = if (isSelected) XSubtleSurface else XBlack,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
+                            .border(1.dp, if (isSelected) XWhite else XBorderGray, RoundedCornerShape(8.dp))
+                            .clip(RoundedCornerShape(8.dp))
                             .clickable {
                                 onSelectSurah(surah.number)
                                 onDismiss()
@@ -224,15 +237,17 @@ fun SurahIndexModalSheet(
                                 horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
                                 Surface(
-                                    shape = CircleShape,
-                                    color = if (isSelected) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(36.dp)
+                                    shape = RoundedCornerShape(6.dp),
+                                    color = XBlack,
+                                    modifier = Modifier
+                                        .size(36.dp)
+                                        .border(1.dp, if (isSelected) XWhite else XBorderGray, RoundedCornerShape(6.dp))
                                 ) {
                                     Box(contentAlignment = Alignment.Center) {
                                         Text(
                                             text = "${surah.number}",
                                             style = MaterialTheme.typography.labelLarge,
-                                            color = MaterialTheme.colorScheme.onPrimary
+                                            color = XWhite
                                         )
                                     }
                                 }
@@ -270,11 +285,12 @@ fun QuranReaderSettingsSheet(
     fontSizeSp: Float,
     lineHeightMult: Float,
     readerTheme: QuranReaderTheme,
+    displayMode: QuranDisplayMode,
     selectedScholar: TafsirScholar,
     translationEdition: String,
     onChangeFontSize: (Float) -> Unit,
     onChangeLineHeight: (Float) -> Unit,
-    onChangeTheme: (QuranReaderTheme) -> Unit,
+    onChangeDisplayMode: (QuranDisplayMode) -> Unit,
     onSelectScholar: (TafsirScholar) -> Unit,
     onSelectTranslation: (String) -> Unit,
     onDismiss: () -> Unit
@@ -283,7 +299,9 @@ fun QuranReaderSettingsSheet(
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = sheetState
+        sheetState = sheetState,
+        containerColor = XBlack,
+        contentColor = XWhite
     ) {
         Column(
             modifier = Modifier
@@ -308,14 +326,14 @@ fun QuranReaderSettingsSheet(
                 }
             }
 
-            // Live Preview
+            // Live Preview (pure black Classic X)
             val previewPalette = paletteForQuranTheme(readerTheme)
             Surface(
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(8.dp),
                 color = previewPalette.surface,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .border(1.dp, previewPalette.divider, RoundedCornerShape(16.dp))
+                    .border(1.dp, previewPalette.divider, RoundedCornerShape(8.dp))
             ) {
                 Text(
                     text = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ﴿١﴾",
@@ -327,18 +345,24 @@ fun QuranReaderSettingsSheet(
                 )
             }
 
-            // Theme Picker
-            Text("مظهر القراءة المريح للعين:", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            // Reading Layout Mode Picker (Grouped Mushaf vs Verse-by-Verse)
+            Text("نمط عرض القرآن الكريم:", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
             Row(
-                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                QuranReaderTheme.entries.forEach { t ->
+                QuranDisplayMode.entries.forEach { mode ->
+                    val selected = displayMode == mode
                     FilterChip(
-                        selected = readerTheme == t,
-                        onClick = { onChangeTheme(t) },
-                        label = { Text(t.arabicLabel) },
-                        modifier = Modifier.testTag("reader_theme_${t.id}")
+                        selected = selected,
+                        onClick = { onChangeDisplayMode(mode) },
+                        label = { Text(mode.arabicLabel) },
+                        shape = RoundedCornerShape(6.dp),
+                        colors = xFilterChipColors(),
+                        border = xFilterChipBorder(selected = selected),
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("settings_mode_${mode.id}")
                     )
                 }
             }
@@ -384,6 +408,9 @@ fun QuranReaderSettingsSheet(
                         selected = selectedScholar == scholar,
                         onClick = { onSelectScholar(scholar) },
                         label = { Text(scholar.arabicName) },
+                        shape = RoundedCornerShape(6.dp),
+                        colors = xFilterChipColors(),
+                        border = xFilterChipBorder(selected = selectedScholar == scholar),
                         modifier = Modifier.testTag("settings_tafsir_${scholar.firestoreKey}")
                     )
                 }
@@ -395,18 +422,27 @@ fun QuranReaderSettingsSheet(
                 FilterChip(
                     selected = translationEdition.isBlank(),
                     onClick = { onSelectTranslation("") },
+                    shape = RoundedCornerShape(6.dp),
+                    colors = xFilterChipColors(),
+                    border = xFilterChipBorder(selected = translationEdition.isBlank()),
                     label = { Text("إيقاف") }
                 )
                 FilterChip(
                     selected = translationEdition == "en.sahih",
                     onClick = { onSelectTranslation("en.sahih") },
                     leadingIcon = { Icon(Icons.Rounded.Translate, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                    shape = RoundedCornerShape(6.dp),
+                    colors = xFilterChipColors(),
+                    border = xFilterChipBorder(selected = translationEdition == "en.sahih"),
                     label = { Text("English") }
                 )
                 FilterChip(
                     selected = translationEdition == "fr.hamidullah",
                     onClick = { onSelectTranslation("fr.hamidullah") },
                     leadingIcon = { Icon(Icons.Rounded.Translate, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                    shape = RoundedCornerShape(6.dp),
+                    colors = xFilterChipColors(),
+                    border = xFilterChipBorder(selected = translationEdition == "fr.hamidullah"),
                     label = { Text("Français") }
                 )
             }

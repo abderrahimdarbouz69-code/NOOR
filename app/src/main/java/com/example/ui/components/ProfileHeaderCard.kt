@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -159,7 +160,7 @@ fun SocialProfileHeaderCard(
                         .fillMaxWidth()
                         .height(136.dp)
                         .clip(RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp))
-                        .background(Color.Black)
+                        .background(MaterialTheme.colorScheme.background)
                         .border(
                             width = 1.dp,
                             color = MaterialTheme.colorScheme.outline,
@@ -179,7 +180,7 @@ fun SocialProfileHeaderCard(
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .background(Color.Black),
+                                .background(MaterialTheme.colorScheme.background),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
@@ -251,10 +252,10 @@ fun SocialProfileHeaderCard(
                         modifier = Modifier
                             .fillMaxSize()
                             .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primaryContainer)
+                            .background(MaterialTheme.colorScheme.background)
                             .border(
-                                width = 3.dp,
-                                color = if (isVerified) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.surface,
+                                width = 1.dp,
+                                color = if (isVerified) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
                                 shape = CircleShape
                             )
                             .clickable { showAvatarMenu = true }
@@ -460,8 +461,9 @@ fun SocialProfileHeaderCard(
 
                 // Social Stats Row (Posts / Followers / Following)
                 Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+                    shape = RoundedCornerShape(8.dp),
+                    color = Color.Transparent,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -476,14 +478,14 @@ fun SocialProfileHeaderCard(
                             modifier = Modifier
                                 .height(28.dp)
                                 .width(1.dp)
-                                .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                                .background(MaterialTheme.colorScheme.outline)
                         )
                         ProfileStatColumn(count = followersCount.toString(), label = "المتابِعون", modifier = Modifier.weight(1f))
                         Box(
                             modifier = Modifier
                                 .height(28.dp)
                                 .width(1.dp)
-                                .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                                .background(MaterialTheme.colorScheme.outline)
                         )
                         ProfileStatColumn(count = followingCount.toString(), label = "يتابِع", modifier = Modifier.weight(1f))
                     }
@@ -499,7 +501,9 @@ fun SocialProfileHeaderCard(
                 ) {
                     Button(
                         onClick = onEditProfile,
-                        shape = RoundedCornerShape(14.dp),
+                        shape = XButtonDefaults.shape,
+                        colors = XButtonDefaults.primaryColors(),
+                        border = XButtonDefaults.primaryBorder(),
                         modifier = Modifier
                             .weight(1f)
                             .testTag("edit_profile_button")
@@ -523,7 +527,9 @@ fun SocialProfileHeaderCard(
                             }
                             context.startActivity(Intent.createChooser(intent, "مشاركة الملف الشخصي"))
                         },
-                        shape = RoundedCornerShape(14.dp),
+                        shape = XButtonDefaults.shape,
+                        colors = XButtonDefaults.secondaryColors(),
+                        border = XButtonDefaults.secondaryBorder(),
                         modifier = Modifier.testTag("share_profile_button")
                     ) {
                         Icon(Icons.Rounded.Share, contentDescription = "مشاركة الملف", modifier = Modifier.size(16.dp))

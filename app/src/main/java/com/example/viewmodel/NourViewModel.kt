@@ -619,6 +619,10 @@ class NourViewModel(
         syncPrefsToFirestore()
     }
 
+    fun setQuranDisplayMode(mode: com.example.data.local.QuranDisplayMode) {
+        preferencesStore.saveQuranDisplayMode(mode)
+    }
+
     fun setDataAndPrivacy(
         autoplayVideos: Boolean? = null,
         dataSaverEnabled: Boolean? = null,

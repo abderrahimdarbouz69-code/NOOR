@@ -25,7 +25,17 @@ enum class QuranReaderTheme(val id: String, val arabicLabel: String) {
 
     companion object {
         fun fromId(id: String?): QuranReaderTheme =
-            entries.firstOrNull { it.id == id } ?: DARK_EMERALD
+            entries.firstOrNull { it.id == id } ?: AMOLED_NIGHT
+    }
+}
+
+enum class QuranDisplayMode(val id: String, val arabicLabel: String) {
+    GROUPED_MUSHAF("grouped", "مصحف متصل"),
+    VERSE_BY_VERSE("verse_by_verse", "آية بآية");
+
+    companion object {
+        fun fromId(id: String?): QuranDisplayMode =
+            entries.firstOrNull { it.id == id } ?: GROUPED_MUSHAF
     }
 }
 
@@ -131,7 +141,8 @@ data class LocalNourSettings(
     val postDraftText: String = "",
     val quranFontSizeSp: Float = 26f,
     val quranLineHeightMult: Float = 1.95f,
-    val quranReaderTheme: QuranReaderTheme = QuranReaderTheme.DARK_EMERALD,
+    val quranReaderTheme: QuranReaderTheme = QuranReaderTheme.AMOLED_NIGHT,
+    val quranDisplayMode: QuranDisplayMode = QuranDisplayMode.GROUPED_MUSHAF,
     val recentSearches: List<String> = emptyList(),
     val adhanPrefs: AdhanAlarmPreferences = AdhanAlarmPreferences()
 )
@@ -170,8 +181,13 @@ class NourPreferencesStore(context: Context) {
         refresh()
     }
 
-    fun setDarkMode(enabled: Boolean) {
-        prefs.edit().putBoolean(KEY_DARK_MODE, enabled).apply()
+    fun setDarkMode(@Suppress("UNUSED_PARAMETER") enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_DARK_MODE, true).apply()
+        refresh()
+    }
+
+    fun saveQuranDisplayMode(mode: QuranDisplayMode) {
+        prefs.edit().putString(KEY_QURAN_DISPLAY_MODE, mode.id).apply()
         refresh()
     }
 
@@ -312,7 +328,7 @@ class NourPreferencesStore(context: Context) {
             acceptedPolicyTimestamp = prefs.getLong(KEY_POLICY_TIMESTAMP, 0L),
             language = AppLanguage.fromCode(prefs.getString(KEY_LANGUAGE, AppLanguage.AR.code)),
             fontScale = prefs.getFloat(KEY_FONT_SCALE, 1.0f).coerceIn(0.85f, 1.35f),
-            darkModeEnabled = prefs.getBoolean(KEY_DARK_MODE, true),
+            darkModeEnabled = true,
             cityName = prefs.getString(KEY_CITY_NAME, "مكة المكرمة") ?: "مكة المكرمة",
             latitude = lat,
             longitude = lng,
@@ -331,7 +347,8 @@ class NourPreferencesStore(context: Context) {
             postDraftText = prefs.getString(KEY_POST_DRAFT, "") ?: "",
             quranFontSizeSp = prefs.getFloat(KEY_QURAN_FONT_SP, 26f).coerceIn(18f, 40f),
             quranLineHeightMult = prefs.getFloat(KEY_QURAN_LINE_MULT, 1.95f).coerceIn(1.4f, 2.5f),
-            quranReaderTheme = QuranReaderTheme.fromId(prefs.getString(KEY_QURAN_THEME, QuranReaderTheme.DARK_EMERALD.id)),
+            quranReaderTheme = QuranReaderTheme.AMOLED_NIGHT,
+            quranDisplayMode = QuranDisplayMode.fromId(prefs.getString(KEY_QURAN_DISPLAY_MODE, QuranDisplayMode.GROUPED_MUSHAF.id)),
             recentSearches = prefs.getString(KEY_RECENT_SEARCHES, "")
                 ?.split("\n")
                 ?.map { it.trim() }
@@ -399,6 +416,7 @@ class NourPreferencesStore(context: Context) {
         private const val KEY_QURAN_FONT_SP = "quran_font_sp"
         private const val KEY_QURAN_LINE_MULT = "quran_line_mult"
         private const val KEY_QURAN_THEME = "quran_reader_theme"
+        private const val KEY_QURAN_DISPLAY_MODE = "quran_display_mode"
         private const val KEY_RECENT_SEARCHES = "recent_searches_v1"
 
         private const val KEY_ADHAN_MUTE = "adhan_master_muted"

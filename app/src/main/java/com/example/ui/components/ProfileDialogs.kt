@@ -68,6 +68,10 @@ fun EditProfileDialog(
 
     AlertDialog(
         onDismissRequest = { if (!isSaving) onDismiss() },
+        containerColor = com.example.ui.theme.XBlack,
+        titleContentColor = com.example.ui.theme.XWhite,
+        textContentColor = com.example.ui.theme.XWhite,
+        shape = RoundedCornerShape(8.dp),
         title = {
             Text(
                 text = "تعديل الملف الشخصي",
@@ -87,6 +91,8 @@ fun EditProfileDialog(
                     onValueChange = { displayName = it.take(60) },
                     label = { Text("الاسم الكامل / الظاهر") },
                     singleLine = true,
+                    shape = RoundedCornerShape(8.dp),
+                    colors = xTextFieldColors(),
                     modifier = Modifier.fillMaxWidth().testTag("edit_display_name_input")
                 )
                 OutlinedTextField(
@@ -98,6 +104,8 @@ fun EditProfileDialog(
                     label = { Text("اسم المستخدم الفريد") },
                     supportingText = { Text("أحرف إنجليزية صغيرة، أرقام، أو _ (٣-٢٤ حرفاً)") },
                     singleLine = true,
+                    shape = RoundedCornerShape(8.dp),
+                    colors = xTextFieldColors(),
                     modifier = Modifier.fillMaxWidth().testTag("edit_username_input")
                 )
                 OutlinedTextField(
@@ -106,6 +114,8 @@ fun EditProfileDialog(
                     label = { Text("النبذة الشخصية (Bio)") },
                     minLines = 2,
                     maxLines = 4,
+                    shape = RoundedCornerShape(8.dp),
+                    colors = xTextFieldColors(),
                     modifier = Modifier.fillMaxWidth().testTag("edit_bio_input")
                 )
                 OutlinedTextField(
@@ -114,6 +124,8 @@ fun EditProfileDialog(
                     label = { Text("الموقع الإلكتروني أو رابط اجتماعي (اختياري)") },
                     placeholder = { Text("https://...") },
                     singleLine = true,
+                    shape = RoundedCornerShape(8.dp),
+                    colors = xTextFieldColors(),
                     modifier = Modifier.fillMaxWidth().testTag("edit_website_input")
                 )
                 Text(
@@ -125,12 +137,18 @@ fun EditProfileDialog(
                     FilterChip(
                         selected = visibility == "public",
                         onClick = { visibility = "public" },
+                        shape = RoundedCornerShape(6.dp),
+                        colors = xFilterChipColors(),
+                        border = xFilterChipBorder(selected = visibility == "public"),
                         label = { Text("حساب عام") },
                         modifier = Modifier.weight(1f)
                     )
                     FilterChip(
                         selected = visibility == "private",
                         onClick = { visibility = "private" },
+                        shape = RoundedCornerShape(6.dp),
+                        colors = xFilterChipColors(),
+                        border = xFilterChipBorder(selected = visibility == "private"),
                         label = { Text("حساب خاص") },
                         modifier = Modifier.weight(1f)
                     )
@@ -152,6 +170,9 @@ fun EditProfileDialog(
         confirmButton = {
             Button(
                 enabled = !isSaving,
+                shape = XButtonDefaults.shape,
+                colors = XButtonDefaults.primaryColors(),
+                border = XButtonDefaults.primaryBorder(!isSaving),
                 onClick = {
                     val cleanName = displayName.trim()
                     if (cleanName.length < 2) {
@@ -196,6 +217,10 @@ fun ProfileQrDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = com.example.ui.theme.XBlack,
+        titleContentColor = com.example.ui.theme.XWhite,
+        textContentColor = com.example.ui.theme.XWhite,
+        shape = RoundedCornerShape(8.dp),
         title = {
             Text(
                 text = "بطاقة QR لحسابك",
@@ -269,7 +294,12 @@ fun ProfileQrDialog(
             }
         },
         confirmButton = {
-            Button(onClick = onDismiss) {
+            Button(
+                onClick = onDismiss,
+                shape = XButtonDefaults.shape,
+                colors = XButtonDefaults.primaryColors(),
+                border = XButtonDefaults.primaryBorder()
+            ) {
                 Text("إغلاق")
             }
         }

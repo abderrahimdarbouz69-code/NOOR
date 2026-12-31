@@ -191,6 +191,12 @@ fun FirstLaunchAgreementScreen(
             if (readOnlyMode) {
                 Button(
                     onClick = onDismissReadOnly,
+                    shape = RoundedCornerShape(8.dp),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
+                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.background,
+                        contentColor = MaterialTheme.colorScheme.primary
+                    ),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
@@ -224,6 +230,14 @@ fun FirstLaunchAgreementScreen(
                 Button(
                     onClick = onAcceptPolicy,
                     enabled = acceptedChecked,
+                    shape = RoundedCornerShape(8.dp),
+                    border = BorderStroke(1.dp, if (acceptedChecked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline),
+                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.background,
+                        contentColor = MaterialTheme.colorScheme.primary,
+                        disabledContainerColor = MaterialTheme.colorScheme.background,
+                        disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                    ),
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(50.dp)

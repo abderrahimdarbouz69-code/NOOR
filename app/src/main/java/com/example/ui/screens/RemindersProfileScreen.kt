@@ -275,6 +275,9 @@ fun RemindersProfileScreen(
                             )
                             permissionNotice = "تم تشغيل اختبار الأذان وإرسال إشعار مع زر إيقاف."
                         },
+                        shape = com.example.ui.components.XButtonDefaults.shape,
+                        colors = com.example.ui.components.XButtonDefaults.primaryColors(),
+                        border = com.example.ui.components.XButtonDefaults.primaryBorder(),
                         modifier = Modifier.weight(1f).testTag("test_adhan_button")
                     ) {
                         Icon(Icons.Rounded.NotificationsActive, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -287,6 +290,9 @@ fun RemindersProfileScreen(
                             permissionNotice = "تم إيقاف صوت الأذان."
                         },
                         enabled = isPlayingAudio,
+                        shape = com.example.ui.components.XButtonDefaults.shape,
+                        colors = com.example.ui.components.XButtonDefaults.secondaryColors(),
+                        border = com.example.ui.components.XButtonDefaults.secondaryBorder(),
                         modifier = Modifier.testTag("stop_adhan_button")
                     ) {
                         Icon(Icons.Rounded.Stop, contentDescription = "إيقاف", modifier = Modifier.size(18.dp))
@@ -337,6 +343,9 @@ fun RemindersProfileScreen(
                         )
                         permissionNotice = "تم حفظ وجدولة الأذان ومنبّه الفجر والأذكار."
                     },
+                    shape = com.example.ui.components.XButtonDefaults.shape,
+                    colors = com.example.ui.components.XButtonDefaults.primaryColors(),
+                    border = com.example.ui.components.XButtonDefaults.primaryBorder(),
                     modifier = Modifier.fillMaxWidth().testTag("save_reminders_button")
                 ) {
                     Text("حفظ وجدولة كل التنبيهات")

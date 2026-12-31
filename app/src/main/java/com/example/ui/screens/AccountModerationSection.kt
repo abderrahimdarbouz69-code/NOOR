@@ -48,6 +48,9 @@ import com.example.model.UserProfile
 import com.example.model.WatchLibraryEntry
 import com.example.ui.components.LiquidGlassCard
 import com.example.ui.components.VerifiedIslamicBadge
+import com.example.ui.components.XButtonDefaults
+import com.example.ui.components.xFilterChipBorder
+import com.example.ui.components.xFilterChipColors
 
 @Composable
 fun CreatorStudioAnalyticsSection(
@@ -152,13 +155,19 @@ fun WatchLibrarySection(
                 selected = activeList == "watch_later",
                 onClick = { activeList = "watch_later" },
                 leadingIcon = { Icon(Icons.Rounded.WatchLater, contentDescription = null) },
-                label = { Text("المشاهدة لاحقاً") }
+                label = { Text("المشاهدة لاحقاً") },
+                shape = RoundedCornerShape(6.dp),
+                colors = xFilterChipColors(),
+                border = xFilterChipBorder(selected = activeList == "watch_later")
             )
             FilterChip(
                 selected = activeList == "history",
                 onClick = { activeList = "history" },
                 leadingIcon = { Icon(Icons.Rounded.History, contentDescription = null) },
-                label = { Text("سجل المشاهدة") }
+                label = { Text("سجل المشاهدة") },
+                shape = RoundedCornerShape(6.dp),
+                colors = xFilterChipColors(),
+                border = xFilterChipBorder(selected = activeList == "history")
             )
         }
         Spacer(modifier = Modifier.height(8.dp))
@@ -201,7 +210,6 @@ fun WellbeingAndSafetySection(
     onUpdateSettings: (parental: Boolean?, dailyLimit: Long?, darkMode: Boolean?) -> Unit
 ) {
     val parental = profile?.parentalModeEnabled == true
-    val darkMode = profile?.darkModeEnabled ?: true
     val savedLimit = (profile?.dailyLimitMinutes ?: 60L).coerceIn(15L, 480L)
     var sliderValue by remember(savedLimit) { mutableFloatStateOf(savedLimit.toFloat()) }
 
@@ -234,24 +242,6 @@ fun WellbeingAndSafetySection(
                 checked = parental,
                 onCheckedChange = { onUpdateSettings(it, null, null) },
                 modifier = Modifier.testTag("parental_mode_switch")
-            )
-        }
-
-        Spacer(modifier = Modifier.height(6.dp))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text("المظهر الزجاجي الليلي", style = MaterialTheme.typography.bodyMedium)
-                Text("مريح للعين ليلاً ويمكنك التبديل إلى الفاتح متى شئت.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            Switch(
-                checked = darkMode,
-                onCheckedChange = { onUpdateSettings(null, null, it) },
-                modifier = Modifier.testTag("dark_mode_switch")
             )
         }
 
@@ -326,10 +316,20 @@ fun ModerationAndAppealsSection(
                     Text("الحالة: ${NourPlatformRules.arabicModerationStatus(rep.status)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
                     if (rep.status == "pending" || rep.status == "reviewing") {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(onClick = { onAdminResolveReport(rep.id, "resolved", "تمت المراجعة البشرية واتخاذ الإجراء العادل.") }) {
+                            Button(
+                                onClick = { onAdminResolveReport(rep.id, "resolved", "تمت المراجعة البشرية واتخاذ الإجراء العادل.") },
+                                shape = XButtonDefaults.shape,
+                                colors = XButtonDefaults.primaryColors(),
+                                border = XButtonDefaults.primaryBorder()
+                            ) {
                                 Text("معالجة")
                             }
-                            OutlinedButton(onClick = { onAdminResolveReport(rep.id, "dismissed", "تم رفض البلاغ بعد التحقق العلمي.") }) {
+                            OutlinedButton(
+                                onClick = { onAdminResolveReport(rep.id, "dismissed", "تم رفض البلاغ بعد التحقق العلمي.") },
+                                shape = XButtonDefaults.shape,
+                                colors = XButtonDefaults.secondaryColors(),
+                                border = XButtonDefaults.secondaryBorder()
+                            ) {
                                 Text("رفض البلاغ")
                             }
                         }

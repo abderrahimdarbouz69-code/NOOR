@@ -200,7 +200,7 @@ fun ExploreSearchScreen(
     Column(modifier = modifier.fillMaxSize()) {
         // YouTube-style Sticky Pill Search Bar
         Surface(
-            color = Color.Black,
+            color = MaterialTheme.colorScheme.background,
             tonalElevation = 0.dp,
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -256,14 +256,14 @@ fun ExploreSearchScreen(
                             }
                         },
                         singleLine = true,
-                        shape = RoundedCornerShape(50),
+                        shape = RoundedCornerShape(8.dp),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                         keyboardActions = KeyboardActions(onSearch = { submitQuery(query) }),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
-                            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+                            focusedContainerColor = MaterialTheme.colorScheme.background,
+                            unfocusedContainerColor = MaterialTheme.colorScheme.background,
                             focusedBorderColor = MaterialTheme.colorScheme.primary,
-                            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outline
                         ),
                         modifier = Modifier
                             .weight(1f)
@@ -744,32 +744,32 @@ private fun SearchVideoResultCard(
                 .fillMaxWidth()
                 .aspectRatio(16f / 7.5f)
                 .clip(RoundedCornerShape(8.dp))
-                .background(Color.Black)
+                .background(MaterialTheme.colorScheme.background)
                 .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp)),
             contentAlignment = Alignment.Center
         ) {
             Surface(
                 shape = CircleShape,
                 color = Color.Transparent,
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color.White)
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary)
             ) {
                 Icon(
                     imageVector = Icons.Rounded.PlayArrow,
                     contentDescription = "تشغيل الفيديو",
-                    tint = Color.White,
+                    tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(10.dp).size(30.dp)
                 )
             }
             Surface(
                 shape = RoundedCornerShape(4.dp),
-                color = Color.Black,
+                color = MaterialTheme.colorScheme.background,
                 border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                 modifier = Modifier.align(Alignment.TopStart).padding(8.dp)
             ) {
                 Text(
                     text = if (video.formatType == "short") "شورتس • ${video.resolutionHeight}p" else "${video.resolutionHeight}p • ${video.category}",
                     style = MaterialTheme.typography.labelSmall,
-                    color = Color.White,
+                    color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                 )
             }
