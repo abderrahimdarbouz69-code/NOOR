@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">نور</string>
+    <string name="app_subtitle">الرفيق الإسلامي اليومي</string>
+    <string name="sign_in_with_google">تسجيل الدخول بحساب غوغل</string>
+    <string name="channel_prayer_name">تنبيهات أوقات الصلاة</string>
+    <string name="channel_prayer_desc">إشعارات دخول أوقات الصلوات الخمس وأذكار ما بعد الصلاة</string>
+    <string name="channel_adhkar_name">تنبيهات الأذكار اليومية</string>
+    <string name="channel_adhkar_desc">إشعارات أذكار الصباح والمساء والنوم</string>
+</resources>

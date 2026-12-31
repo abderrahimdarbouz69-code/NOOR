@@ -1,0 +1,233 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile, rewards streak, wellbeing, and Quran preferences",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "cityName": { "type": "string" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "preferredTafsir": { "type": "string", "enum": ["ibn_kathir", "tabari", "qurtubi", "muyassar"] },
+        "lastSurahNumber": { "type": "integer" },
+        "lastAyahNumber": { "type": "integer" },
+        "rewardPoints": { "type": "integer" },
+        "streakDays": { "type": "integer" },
+        "verifiedBadge": { "type": "boolean" },
+        "claimedMilestones": { "type": "array" },
+        "lastActiveDateKey": { "type": "string" },
+        "cosmeticTheme": { "type": "string", "enum": ["emerald_sanctuary", "royal_gold", "night_sky", "madinah_rose"] },
+        "parentalModeEnabled": { "type": "boolean" },
+        "dailyLimitMinutes": { "type": "integer" },
+        "darkModeEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "cityName", "latitude", "longitude", "preferredTafsir", "lastSurahNumber", "lastAyahNumber", "createdAt", "updatedAt"]
+    },
+    "UserBookmark": {
+      "title": "UserBookmark",
+      "description": "Saved Quranic verse, Hadith, lesson, Tajweed rule, or video",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "itemType": { "type": "string", "enum": ["quran", "hadith", "lesson", "tajweed", "video"] },
+        "refId": { "type": "string" },
+        "title": { "type": "string" },
+        "excerpt": { "type": "string" },
+        "scholarSource": { "type": "string" },
+        "note": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "itemType", "refId", "title", "excerpt", "scholarSource", "createdAt", "updatedAt"]
+    },
+    "DailyWorshipLog": {
+      "title": "DailyWorshipLog",
+      "description": "Daily Adhkar and prayer tracking record",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "dateKey": { "type": "string" },
+        "completedAdhkarIds": { "type": "array" },
+        "prayersLogged": { "type": "array" },
+        "quranVersesRead": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "dateKey", "completedAdhkarIds", "prayersLogged", "quranVersesRead", "createdAt", "updatedAt"]
+    },
+    "ReminderSettings": {
+      "title": "ReminderSettings",
+      "description": "Prayer and Adhkar notification preferences",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "prayerAlertsEnabled": { "type": "boolean" },
+        "morningAdhkarEnabled": { "type": "boolean" },
+        "eveningAdhkarEnabled": { "type": "boolean" },
+        "sleepAdhkarEnabled": { "type": "boolean" },
+        "postPrayerAdhkarEnabled": { "type": "boolean" },
+        "morningHour": { "type": "integer" },
+        "morningMinute": { "type": "integer" },
+        "eveningHour": { "type": "integer" },
+        "eveningMinute": { "type": "integer" },
+        "sleepHour": { "type": "integer" },
+        "sleepMinute": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "prayerAlertsEnabled", "morningAdhkarEnabled", "eveningAdhkarEnabled", "sleepAdhkarEnabled", "postPrayerAdhkarEnabled", "morningHour", "morningMinute", "eveningHour", "eveningMinute", "sleepHour", "sleepMinute", "createdAt", "updatedAt"]
+    },
+    "WatchLibraryEntry": {
+      "title": "WatchLibraryEntry",
+      "description": "User Watch Later queue and watch history",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "videoId": { "type": "string" },
+        "listType": { "type": "string", "enum": ["watch_later", "history"] },
+        "videoTitle": { "type": "string" },
+        "creatorName": { "type": "string" },
+        "formatType": { "type": "string", "enum": ["long", "short"] },
+        "mediaUrl": { "type": "string" },
+        "sourceReference": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "videoId", "listType", "videoTitle", "creatorName", "formatType", "mediaUrl", "sourceReference", "createdAt", "updatedAt"]
+    },
+    "CreatorSubscription": {
+      "title": "CreatorSubscription",
+      "description": "User creator subscriptions",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "creatorId": { "type": "string" },
+        "creatorName": { "type": "string" },
+        "verifiedCreator": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "creatorId", "creatorName", "verifiedCreator", "createdAt"]
+    },
+    "NoorVideo": {
+      "title": "NoorVideo",
+      "description": "Beneficial Islamic video or short metadata validated for MP4/WebM, >360p, <=10GB, and No-Music policy",
+      "type": "object",
+      "properties": {
+        "creatorId": { "type": "string" },
+        "creatorName": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string" },
+        "formatType": { "type": "string", "enum": ["long", "short"] },
+        "orientation": { "type": "string", "enum": ["landscape", "portrait"] },
+        "mimeType": { "type": "string", "enum": ["video/mp4", "video/webm"] },
+        "resolutionHeight": { "type": "integer" },
+        "fileSizeBytes": { "type": "integer" },
+        "mediaUrl": { "type": "string" },
+        "thumbnailLabel": { "type": "string" },
+        "sourceReference": { "type": "string" },
+        "contentLabel": { "type": "string", "enum": ["verified_source", "personal_reflection"] },
+        "noMusicAttested": { "type": "boolean" },
+        "licenseAttested": { "type": "boolean" },
+        "moderationStatus": { "type": "string", "enum": ["approved", "pending_review", "removed"] },
+        "moderationReason": { "type": "string" },
+        "verifiedIslamicContent": { "type": "boolean" },
+        "likesCount": { "type": "integer" },
+        "commentsCount": { "type": "integer" },
+        "viewsCount": { "type": "integer" },
+        "offlineSupported": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["creatorId", "creatorName", "title", "description", "category", "formatType", "orientation", "mimeType", "resolutionHeight", "fileSizeBytes", "mediaUrl", "sourceReference", "contentLabel", "noMusicAttested", "licenseAttested", "moderationStatus", "verifiedIslamicContent", "likesCount", "commentsCount", "viewsCount", "offlineSupported", "createdAt", "updatedAt"]
+    },
+    "VideoComment": {
+      "title": "VideoComment",
+      "description": "Comment on an Islamic video",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorVerified": { "type": "boolean" },
+        "text": { "type": "string" },
+        "moderationStatus": { "type": "string", "enum": ["approved", "pending_review", "removed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "authorName", "authorVerified", "text", "moderationStatus", "createdAt", "updatedAt"]
+    },
+    "QuranReadingRoom": {
+      "title": "QuranReadingRoom",
+      "description": "Collaborative Quran reading circle / Khatmah room",
+      "type": "object",
+      "properties": {
+        "hostId": { "type": "string" },
+        "hostName": { "type": "string" },
+        "title": { "type": "string" },
+        "targetSurahNumber": { "type": "integer" },
+        "targetSurahName": { "type": "string" },
+        "scheduledLabel": { "type": "string" },
+        "participantCount": { "type": "integer" },
+        "roomStatus": { "type": "string", "enum": ["active", "completed"] },
+        "verifiedHost": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["hostId", "hostName", "title", "targetSurahNumber", "targetSurahName", "scheduledLabel", "participantCount", "roomStatus", "verifiedHost", "createdAt", "updatedAt"]
+    },
+    "NoorMessage": {
+      "title": "NoorMessage",
+      "description": "Participant-scoped direct message or community note",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "recipientId": { "type": "string" },
+        "participantIds": { "type": "array" },
+        "threadId": { "type": "string" },
+        "body": { "type": "string" },
+        "messageType": { "type": "string", "enum": ["direct", "community_note"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "senderName", "recipientId", "participantIds", "threadId", "body", "messageType", "createdAt"]
+    },
+    "ModerationReport": {
+      "title": "ModerationReport",
+      "description": "Content report, copyright infringement notice, correction request, or appeal",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string" },
+        "reporterName": { "type": "string" },
+        "targetType": { "type": "string", "enum": ["video", "comment", "appeal", "reference_correction"] },
+        "targetId": { "type": "string" },
+        "targetTitle": { "type": "string" },
+        "reportKind": { "type": "string", "enum": ["music", "inappropriate", "copyright", "inaccurate_ref", "appeal", "policy_violation"] },
+        "reason": { "type": "string" },
+        "evidenceReference": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "reviewing", "resolved", "dismissed"] },
+        "resolutionNote": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterId", "reporterName", "targetType", "targetId", "targetTitle", "reportKind", "reason", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "User profile, rewards, wellbeing" },
+    "/users/{userId}/bookmarks/{bookmarkId}": { "schema": { "$ref": "#/entities/UserBookmark" }, "description": "User bookmarks" },
+    "/users/{userId}/daily_logs/{dateKey}": { "schema": { "$ref": "#/entities/DailyWorshipLog" }, "description": "Daily worship logs" },
+    "/users/{userId}/reminder_settings/{settingId}": { "schema": { "$ref": "#/entities/ReminderSettings" }, "description": "Reminder preferences" },
+    "/users/{userId}/watch_library/{entryId}": { "schema": { "$ref": "#/entities/WatchLibraryEntry" }, "description": "Watch Later and watch history" },
+    "/users/{userId}/subscriptions/{creatorId}": { "schema": { "$ref": "#/entities/CreatorSubscription" }, "description": "Subscribed creators" },
+    "/videos/{videoId}": { "schema": { "$ref": "#/entities/NoorVideo" }, "description": "Islamic video & short catalog" },
+    "/videos/{videoId}/comments/{commentId}": { "schema": { "$ref": "#/entities/VideoComment" }, "description": "Video comments" },
+    "/quran_rooms/{roomId}": { "schema": { "$ref": "#/entities/QuranReadingRoom" }, "description": "Quran reading rooms" },
+    "/messages/{messageId}": { "schema": { "$ref": "#/entities/NoorMessage" }, "description": "Participant-scoped messages" },
+    "/reports/{reportId}": { "schema": { "$ref": "#/entities/ModerationReport" }, "description": "Reports, copyright claims, appeals" },
+    "/admins/{userId}": { "schema": { "type": "object", "title": "AdminMarker", "description": "Console-provisioned admin role markers" }, "description": "Read-only admin roster" }
+  }
+}

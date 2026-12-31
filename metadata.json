@@ -1,0 +1,6 @@
+{
+  "name": "نور",
+  "description": "رفيقك الإسلامي اليومي: القرآن الكريم بالتفسير الموثوق، الأحاديث النبوية، أوقات الصلاة والتقويم الهجري، الأذكار، دروس التجويد، وشرح فوري باللمس من مصادر كبار العلماء.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

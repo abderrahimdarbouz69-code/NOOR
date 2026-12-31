@@ -1,0 +1,641 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Default-deny all paths not explicitly matched
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (request.auth.token.get('email', '') == 'darbouzabderrahim812@gmail.com' &&
+         request.auth.token.get('email_verified', false) == true)
+      );
+    }
+
+    function isNotBanned() {
+      return isAdmin() ||
+             !exists(/databases/$(database)/documents/users/$(request.auth.uid)) ||
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('accountStatus', 'active') != 'banned';
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+             data.cityName is string && data.cityName.size() >= 1 && data.cityName.size() <= 60 &&
+             (data.latitude is float || data.latitude is int) && data.latitude >= -90.0 && data.latitude <= 90.0 &&
+             (data.longitude is float || data.longitude is int) && data.longitude >= -180.0 && data.longitude <= 180.0 &&
+             data.preferredTafsir in ['ibn_kathir', 'tabari', 'qurtubi', 'muyassar'] &&
+             data.lastSurahNumber is int && data.lastSurahNumber >= 1 && data.lastSurahNumber <= 114 &&
+             data.lastAyahNumber is int && data.lastAyahNumber >= 1 && data.lastAyahNumber <= 286 &&
+             (!('rewardPoints' in data) || (data.rewardPoints is int && data.rewardPoints >= 0 && data.rewardPoints <= 100000)) &&
+             (!('streakDays' in data) || (data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 10000)) &&
+             (!('verifiedBadge' in data) || data.verifiedBadge is bool) &&
+             (!('claimedMilestones' in data) || (data.claimedMilestones is list && data.claimedMilestones.size() <= 20 && (data.claimedMilestones.size() == 0 || data.claimedMilestones[0] is string))) &&
+             (!('lastActiveDateKey' in data) || (data.lastActiveDateKey is string && data.lastActiveDateKey.size() <= 20)) &&
+             (!('cosmeticTheme' in data) || data.cosmeticTheme in ['emerald_sanctuary', 'royal_gold', 'night_sky', 'madinah_rose']) &&
+             (!('parentalModeEnabled' in data) || data.parentalModeEnabled is bool) &&
+             (!('dailyLimitMinutes' in data) || (data.dailyLimitMinutes is int && data.dailyLimitMinutes >= 15 && data.dailyLimitMinutes <= 480)) &&
+             (!('darkModeEnabled' in data) || data.darkModeEnabled is bool) &&
+             (!('acceptedPolicyVersion' in data) || (data.acceptedPolicyVersion is string && data.acceptedPolicyVersion.size() <= 20)) &&
+             (!('acceptedPolicyAt' in data) || (data.acceptedPolicyAt is int && data.acceptedPolicyAt >= 0)) &&
+             (!('appLanguage' in data) || data.appLanguage in ['ar', 'fr', 'en']) &&
+             (!('fontScale' in data) || ((data.fontScale is float || data.fontScale is int) && data.fontScale >= 0.85 && data.fontScale <= 1.35)) &&
+             (!('allowDirectMessages' in data) || data.allowDirectMessages is bool) &&
+             (!('profileVisibility' in data) || data.profileVisibility in ['public', 'private']) &&
+             (!('autoplayVideos' in data) || data.autoplayVideos is bool) &&
+             (!('dataSaverEnabled' in data) || data.dataSaverEnabled is bool) &&
+             (!('username' in data) || (data.username is string && (data.username == '' || data.username.matches('^[a-z0-9_]{3,24}$')))) &&
+             (!('bio' in data) || (data.bio is string && data.bio.size() <= 240)) &&
+             (!('websiteUrl' in data) || (data.websiteUrl is string && data.websiteUrl.size() <= 200)) &&
+             (!('avatarLocalPath' in data) || (data.avatarLocalPath is string && data.avatarLocalPath.size() <= 300)) &&
+             (!('avatarUrl' in data) || (data.avatarUrl is string && data.avatarUrl.size() <= 400)) &&
+             (!('coverLocalPath' in data) || (data.coverLocalPath is string && data.coverLocalPath.size() <= 300)) &&
+             (!('followersCount' in data) || (data.followersCount is int && data.followersCount >= 0 && data.followersCount <= 10000000)) &&
+             (!('followingCount' in data) || (data.followingCount is int && data.followingCount >= 0 && data.followingCount <= 10000000)) &&
+             (!('accountStatus' in data) || data.accountStatus in ['active', 'banned']) &&
+             (!('banReason' in data) || (data.banReason is string && data.banReason.size() <= 300));
+    }
+
+    function isValidPublicProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+             data.username is string && (data.username == '' || data.username.matches('^[a-z0-9_]{3,24}$')) &&
+             data.bio is string && data.bio.size() <= 240 &&
+             data.cityName is string && data.cityName.size() <= 60 &&
+             data.websiteUrl is string && data.websiteUrl.size() <= 200 &&
+             data.avatarUrl is string && data.avatarUrl.size() <= 400 &&
+             data.verifiedBadge is bool &&
+             data.profileVisibility in ['public', 'private'] &&
+             data.allowDirectMessages is bool &&
+             data.followersCount is int && data.followersCount >= 0 && data.followersCount <= 10000000 &&
+             data.followingCount is int && data.followingCount >= 0 && data.followingCount <= 10000000 &&
+             data.searchKeywords is string && data.searchKeywords.size() <= 500 &&
+             (!('accountStatus' in data) || data.accountStatus in ['active', 'banned']) &&
+             (!('banReason' in data) || (data.banReason is string && data.banReason.size() <= 300));
+    }
+
+    function isValidBookmark(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.itemType in ['quran', 'hadith', 'lesson', 'tajweed', 'video'] &&
+             data.refId is string && data.refId.size() >= 1 && data.refId.size() <= 64 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.excerpt is string && data.excerpt.size() >= 1 && data.excerpt.size() <= 500 &&
+             data.scholarSource is string && data.scholarSource.size() >= 1 && data.scholarSource.size() <= 100 &&
+             (!('note' in data) || (data.note is string && data.note.size() <= 400));
+    }
+
+    function isValidDailyLog(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.dateKey is string && data.dateKey.size() >= 1 && data.dateKey.size() <= 20 &&
+             data.completedAdhkarIds is list && data.completedAdhkarIds.size() <= 60 &&
+             (data.completedAdhkarIds.size() == 0 || data.completedAdhkarIds[0] is string) &&
+             data.prayersLogged is list && data.prayersLogged.size() <= 10 &&
+             (data.prayersLogged.size() == 0 || data.prayersLogged[0] is string) &&
+             data.quranVersesRead is int && data.quranVersesRead >= 0 && data.quranVersesRead <= 10000;
+    }
+
+    function isValidReminderSettings(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.prayerAlertsEnabled is bool &&
+             data.morningAdhkarEnabled is bool &&
+             data.eveningAdhkarEnabled is bool &&
+             data.sleepAdhkarEnabled is bool &&
+             data.postPrayerAdhkarEnabled is bool &&
+             data.morningHour is int && data.morningHour >= 0 && data.morningHour <= 23 &&
+             data.morningMinute is int && data.morningMinute >= 0 && data.morningMinute <= 59 &&
+             data.eveningHour is int && data.eveningHour >= 0 && data.eveningHour <= 23 &&
+             data.eveningMinute is int && data.eveningMinute >= 0 && data.eveningMinute <= 59 &&
+             data.sleepHour is int && data.sleepHour >= 0 && data.sleepHour <= 23 &&
+             data.sleepMinute is int && data.sleepMinute >= 0 && data.sleepMinute <= 59;
+    }
+
+    function isValidWatchEntry(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.videoId is string && data.videoId.size() >= 1 && data.videoId.size() <= 128 &&
+             data.listType in ['watch_later', 'history'] &&
+             data.videoTitle is string && data.videoTitle.size() >= 1 && data.videoTitle.size() <= 140 &&
+             data.creatorName is string && data.creatorName.size() >= 1 && data.creatorName.size() <= 80 &&
+             data.formatType in ['long', 'short'] &&
+             data.mediaUrl is string && data.mediaUrl.size() <= 600 &&
+             data.sourceReference is string && data.sourceReference.size() <= 200;
+    }
+
+    function isValidSubscription(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.creatorId is string && data.creatorId.size() >= 1 && data.creatorId.size() <= 128 &&
+             data.creatorName is string && data.creatorName.size() >= 1 && data.creatorName.size() <= 80 &&
+             data.verifiedCreator is bool;
+    }
+
+    function isValidVideo(data) {
+      return data.creatorId is string && data.creatorId.size() >= 1 && data.creatorId.size() <= 128 &&
+             data.creatorName is string && data.creatorName.size() >= 1 && data.creatorName.size() <= 80 &&
+             data.title is string && data.title.size() >= 3 && data.title.size() <= 140 &&
+             data.description is string && data.description.size() <= 1200 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 40 &&
+             data.formatType in ['long', 'short'] &&
+             data.orientation in ['landscape', 'portrait'] &&
+             data.mimeType in ['video/mp4', 'video/webm'] &&
+             data.resolutionHeight is int && data.resolutionHeight > 360 && data.resolutionHeight <= 4320 &&
+             data.fileSizeBytes is int && data.fileSizeBytes >= 0 && data.fileSizeBytes <= 10737418240 &&
+             data.mediaUrl is string && data.mediaUrl.size() <= 600 &&
+             (!('thumbnailLabel' in data) || (data.thumbnailLabel is string && data.thumbnailLabel.size() <= 80)) &&
+             data.sourceReference is string && data.sourceReference.size() <= 200 &&
+             data.contentLabel in ['verified_source', 'personal_reflection'] &&
+             data.noMusicAttested == true &&
+             data.licenseAttested == true &&
+             data.moderationStatus in ['approved', 'pending_review', 'removed'] &&
+             (!('moderationReason' in data) || (data.moderationReason is string && data.moderationReason.size() <= 400)) &&
+             data.verifiedIslamicContent is bool &&
+             data.likesCount is int && data.likesCount >= 0 &&
+             data.commentsCount is int && data.commentsCount >= 0 &&
+             data.viewsCount is int && data.viewsCount >= 0 &&
+             data.offlineSupported is bool;
+    }
+
+    function isValidComment(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 60 &&
+             data.authorVerified is bool &&
+             data.text is string && data.text.size() >= 1 && data.text.size() <= 600 &&
+             data.moderationStatus in ['approved', 'pending_review', 'removed'];
+    }
+
+    function isValidQuranRoom(data) {
+      return data.hostId is string && data.hostId.size() >= 1 && data.hostId.size() <= 128 &&
+             data.hostName is string && data.hostName.size() >= 1 && data.hostName.size() <= 60 &&
+             data.title is string && data.title.size() >= 3 && data.title.size() <= 100 &&
+             data.targetSurahNumber is int && data.targetSurahNumber >= 1 && data.targetSurahNumber <= 114 &&
+             data.targetSurahName is string && data.targetSurahName.size() >= 1 && data.targetSurahName.size() <= 40 &&
+             data.scheduledLabel is string && data.scheduledLabel.size() >= 1 && data.scheduledLabel.size() <= 80 &&
+             data.participantCount is int && data.participantCount >= 1 && data.participantCount <= 5000 &&
+             data.roomStatus in ['active', 'completed'] &&
+             data.verifiedHost is bool;
+    }
+
+    function isValidMessage(data) {
+      return data.senderId is string && data.senderId.size() >= 1 && data.senderId.size() <= 128 &&
+             data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 60 &&
+             data.recipientId is string && data.recipientId.size() >= 1 && data.recipientId.size() <= 128 &&
+             data.participantIds is list && data.participantIds.size() >= 1 && data.participantIds.size() <= 10 &&
+             data.threadId is string && data.threadId.size() >= 1 && data.threadId.size() <= 128 &&
+             data.body is string && data.body.size() >= 1 && data.body.size() <= 800 &&
+             data.messageType in ['direct', 'community_note'] &&
+             (!('replyToBody' in data) || (data.replyToBody is string && data.replyToBody.size() <= 200)) &&
+             (!('voiceNotePath' in data) || (data.voiceNotePath is string && data.voiceNotePath.size() <= 300)) &&
+             (!('readAt' in data) || data.readAt is timestamp);
+    }
+
+    function isValidPost(data) {
+      return data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128 &&
+             data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 60 &&
+             data.authorVerified is bool &&
+             data.postType in ['text', 'poll', 'story_note'] &&
+             data.body is string && data.body.size() <= 1200 &&
+             data.hashtags is list && data.hashtags.size() <= 6 &&
+             data.pollQuestion is string && data.pollQuestion.size() <= 200 &&
+             data.pollOptions is list && data.pollOptions.size() <= 4 &&
+             data.pollVotes is map &&
+             data.votedUserIds is list && data.votedUserIds.size() <= 5000 &&
+             data.pinned is bool &&
+             data.likesCount is int && data.likesCount >= 0 &&
+             data.likedUserIds is list && data.likedUserIds.size() <= 5000 &&
+             data.sourceReference is string && data.sourceReference.size() <= 200 &&
+             data.moderationStatus in ['approved', 'pending_review', 'removed'];
+    }
+
+    function isValidSupportTicket(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.userName is string && data.userName.size() >= 1 && data.userName.size() <= 60 &&
+             data.ticketType in ['support', 'complaint', 'suggestion', 'bug'] &&
+             data.subject is string && data.subject.size() >= 3 && data.subject.size() <= 120 &&
+             data.message is string && data.message.size() >= 8 && data.message.size() <= 1200 &&
+             data.status in ['open', 'in_progress', 'resolved'] &&
+             (!('responseNote' in data) || (data.responseNote is string && data.responseNote.size() <= 600));
+    }
+
+    function isValidReport(data) {
+      return data.reporterId is string && data.reporterId.size() >= 1 && data.reporterId.size() <= 128 &&
+             data.reporterName is string && data.reporterName.size() >= 1 && data.reporterName.size() <= 60 &&
+             data.targetType in ['video', 'comment', 'appeal', 'reference_correction'] &&
+             data.targetId is string && data.targetId.size() >= 1 && data.targetId.size() <= 128 &&
+             data.targetTitle is string && data.targetTitle.size() >= 1 && data.targetTitle.size() <= 140 &&
+             data.reportKind in ['music', 'inappropriate', 'copyright', 'inaccurate_ref', 'appeal', 'policy_violation'] &&
+             data.reason is string && data.reason.size() >= 5 && data.reason.size() <= 600 &&
+             (!('evidenceReference' in data) || (data.evidenceReference is string && data.evidenceReference.size() <= 300)) &&
+             data.status in ['pending', 'reviewing', 'resolved', 'dismissed'] &&
+             (!('resolutionNote' in data) || (data.resolutionNote is string && data.resolutionNote.size() <= 400));
+    }
+
+    // Read-only admin roster provisioned exclusively via Firebase Console
+    match /admins/{adminUid} {
+      allow get: if isOwner(adminUid);
+      allow list, write: if false;
+    }
+
+    // Server-enforced unique @username reservation index
+    match /usernames/{username} {
+      allow get: if isSignedIn();
+      allow list: if false;
+      allow create: if isSignedIn() &&
+                       username.matches('^[a-z0-9_]{3,24}$') &&
+                       incoming().keys().hasAll(['userId', 'username', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'username', 'updatedAt']) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().username == username &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+      allow update: if isSignedIn() &&
+                       username.matches('^[a-z0-9_]{3,24}$') &&
+                       existing().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'username', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'username', 'updatedAt']) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().username == username &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+      allow delete: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    // Public searchable directory card synced strictly by the account owner
+    match /public_profiles/{userId} {
+      allow get, list: if isSignedIn();
+      allow create: if isOwner(userId) && isValidId(userId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().verifiedBadge == false &&
+                       incoming().followersCount == 0 &&
+                       incoming().followingCount == 0 &&
+                       (!('accountStatus' in incoming()) || incoming().accountStatus == 'active') &&
+                       (!('banReason' in incoming()) || incoming().banReason == '') &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidPublicProfile(incoming());
+      allow update: if isValidId(userId) &&
+                       isValidPublicProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       (
+                         (
+                           isAdmin() &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['verifiedBadge', 'accountStatus', 'banReason', 'updatedAt'])
+                         ) ||
+                         (
+                           isOwner(userId) &&
+                           incoming().verifiedBadge == existing().verifiedBadge &&
+                           incoming().followersCount == existing().followersCount &&
+                           incoming().followingCount == existing().followingCount &&
+                           incoming().get('accountStatus', 'active') == existing().get('accountStatus', 'active') &&
+                           incoming().get('banReason', '') == existing().get('banReason', '')
+                         )
+                       );
+      allow delete: if isSignedIn() && (isOwner(userId) || isAdmin());
+    }
+
+    match /users/{userId} {
+      allow get: if (isOwner(userId) || isAdmin()) && isValidId(userId);
+      allow list: if isAdmin();
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'cityName', 'latitude', 'longitude',
+                         'preferredTafsir', 'lastSurahNumber', 'lastAyahNumber',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'cityName', 'latitude', 'longitude',
+                         'preferredTafsir', 'lastSurahNumber', 'lastAyahNumber',
+                         'rewardPoints', 'streakDays', 'verifiedBadge', 'claimedMilestones',
+                         'lastActiveDateKey', 'cosmeticTheme', 'parentalModeEnabled',
+                         'dailyLimitMinutes', 'darkModeEnabled', 'acceptedPolicyVersion',
+                         'acceptedPolicyAt', 'appLanguage', 'fontScale', 'allowDirectMessages',
+                         'profileVisibility', 'autoplayVideos', 'dataSaverEnabled',
+                         'username', 'bio', 'websiteUrl', 'avatarLocalPath', 'avatarUrl',
+                         'coverLocalPath', 'followersCount', 'followingCount',
+                         'accountStatus', 'banReason',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       (!('rewardPoints' in incoming()) || incoming().rewardPoints == 0) &&
+                       (!('verifiedBadge' in incoming()) || incoming().verifiedBadge == false) &&
+                       (!('followersCount' in incoming()) || incoming().followersCount == 0) &&
+                       (!('followingCount' in incoming()) || incoming().followingCount == 0) &&
+                       (!('accountStatus' in incoming()) || incoming().accountStatus == 'active') &&
+                       (!('banReason' in incoming()) || incoming().banReason == '') &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       (
+                         (
+                           isAdmin() &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['verifiedBadge', 'accountStatus', 'banReason', 'updatedAt'])
+                         ) ||
+                         (
+                           isOwner(userId) &&
+                           (
+                             incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'cityName', 'latitude', 'longitude', 'updatedAt']) ||
+                             incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'username', 'bio', 'websiteUrl', 'profileVisibility', 'updatedAt']) ||
+                             incoming().diff(existing()).affectedKeys().hasOnly(['avatarLocalPath', 'avatarUrl', 'coverLocalPath', 'updatedAt']) ||
+                             incoming().diff(existing()).affectedKeys().hasOnly(['preferredTafsir', 'updatedAt']) ||
+                             incoming().diff(existing()).affectedKeys().hasOnly(['lastSurahNumber', 'lastAyahNumber', 'updatedAt']) ||
+                             incoming().diff(existing()).affectedKeys().hasOnly(['cosmeticTheme', 'parentalModeEnabled', 'dailyLimitMinutes', 'darkModeEnabled', 'updatedAt']) ||
+                             incoming().diff(existing()).affectedKeys().hasOnly([
+                               'acceptedPolicyVersion', 'acceptedPolicyAt', 'appLanguage',
+                               'fontScale', 'allowDirectMessages', 'profileVisibility',
+                               'autoplayVideos', 'dataSaverEnabled', 'updatedAt'
+                             ]) ||
+                             (
+                               incoming().diff(existing()).affectedKeys().hasOnly(['rewardPoints', 'streakDays', 'verifiedBadge', 'claimedMilestones', 'lastActiveDateKey', 'updatedAt']) &&
+                               incoming().get('rewardPoints', 0) <= existing().get('rewardPoints', 0) + 500 &&
+                               incoming().get('verifiedBadge', false) == existing().get('verifiedBadge', false)
+                             )
+                           )
+                         )
+                       );
+
+      allow delete: if (isOwner(userId) || isAdmin()) && isValidId(userId);
+
+      match /bookmarks/{bookmarkId} {
+        allow get: if isOwner(userId) && isValidId(bookmarkId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(bookmarkId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'itemType', 'refId', 'title', 'excerpt', 'scholarSource', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'itemType', 'refId', 'title', 'excerpt', 'scholarSource', 'note', 'createdAt', 'updatedAt']) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidBookmark(incoming());
+        allow update: if isOwner(userId) && isValidId(bookmarkId) && isValidBookmark(incoming()) &&
+                         incoming().userId == existing().userId && incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['note', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(bookmarkId);
+      }
+
+      match /daily_logs/{dateKey} {
+        allow get: if isOwner(userId) && isValidId(dateKey);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(dateKey) &&
+                         incoming().userId == request.auth.uid && incoming().dateKey == dateKey &&
+                         incoming().keys().hasAll(['userId', 'dateKey', 'completedAdhkarIds', 'prayersLogged', 'quranVersesRead', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'dateKey', 'completedAdhkarIds', 'prayersLogged', 'quranVersesRead', 'createdAt', 'updatedAt']) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidDailyLog(incoming());
+        allow update: if isOwner(userId) && isValidId(dateKey) && isValidDailyLog(incoming()) &&
+                         incoming().userId == existing().userId && incoming().dateKey == existing().dateKey &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly(['completedAdhkarIds', 'updatedAt']) ||
+                           incoming().diff(existing()).affectedKeys().hasOnly(['prayersLogged', 'updatedAt']) ||
+                           incoming().diff(existing()).affectedKeys().hasOnly(['quranVersesRead', 'updatedAt'])
+                         );
+        allow delete: if isOwner(userId) && isValidId(dateKey);
+      }
+
+      match /reminder_settings/{settingId} {
+        allow get: if isOwner(userId) && isValidId(settingId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(settingId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll([
+                           'userId', 'prayerAlertsEnabled', 'morningAdhkarEnabled',
+                           'eveningAdhkarEnabled', 'sleepAdhkarEnabled', 'postPrayerAdhkarEnabled',
+                           'morningHour', 'morningMinute', 'eveningHour', 'eveningMinute',
+                           'sleepHour', 'sleepMinute', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'prayerAlertsEnabled', 'morningAdhkarEnabled',
+                           'eveningAdhkarEnabled', 'sleepAdhkarEnabled', 'postPrayerAdhkarEnabled',
+                           'morningHour', 'morningMinute', 'eveningHour', 'eveningMinute',
+                           'sleepHour', 'sleepMinute', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidReminderSettings(incoming());
+        allow update: if isOwner(userId) && isValidId(settingId) && isValidReminderSettings(incoming()) &&
+                         incoming().userId == existing().userId && incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'prayerAlertsEnabled', 'morningAdhkarEnabled', 'eveningAdhkarEnabled',
+                           'sleepAdhkarEnabled', 'postPrayerAdhkarEnabled', 'morningHour',
+                           'morningMinute', 'eveningHour', 'eveningMinute', 'sleepHour',
+                           'sleepMinute', 'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(settingId);
+      }
+
+      match /watch_library/{entryId} {
+        allow get: if isOwner(userId) && isValidId(entryId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(entryId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidWatchEntry(incoming());
+        allow update: if isOwner(userId) && isValidId(entryId) && isValidWatchEntry(incoming()) &&
+                         incoming().userId == existing().userId && incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+        allow delete: if isOwner(userId) && isValidId(entryId);
+      }
+
+      match /subscriptions/{creatorId} {
+        allow get: if isOwner(userId) && isValidId(creatorId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(creatorId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().creatorId == creatorId &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         isValidSubscription(incoming());
+        allow delete: if isOwner(userId) && isValidId(creatorId);
+        allow update: if false;
+      }
+
+      match /blocks/{blockedUserId} {
+        allow get: if isOwner(userId) && isValidId(blockedUserId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(blockedUserId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().blockedUserId == blockedUserId &&
+                         incoming().blockedUserName is string && incoming().blockedUserName.size() <= 60 &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time;
+        allow delete: if isOwner(userId) && isValidId(blockedUserId);
+        allow update: if false;
+      }
+    }
+
+    match /videos/{videoId} {
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn() && isNotBanned() && isValidId(videoId) &&
+                       incoming().creatorId == request.auth.uid &&
+                       (incoming().verifiedIslamicContent == false || isAdmin()) &&
+                       incoming().moderationStatus in ['approved', 'pending_review'] &&
+                       incoming().likesCount == 0 && incoming().commentsCount == 0 && incoming().viewsCount == 0 &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidVideo(incoming());
+
+      allow update: if isSignedIn() && isValidId(videoId) && isValidVideo(incoming()) &&
+                       incoming().creatorId == existing().creatorId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       (
+                         isAdmin() ||
+                         (
+                           incoming().creatorId == request.auth.uid &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'category', 'sourceReference', 'contentLabel', 'updatedAt'])
+                         ) ||
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly(['likesCount', 'updatedAt']) &&
+                           incoming().likesCount <= existing().likesCount + 1 &&
+                           incoming().likesCount >= 0
+                         ) ||
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly(['viewsCount', 'updatedAt']) &&
+                           incoming().viewsCount <= existing().viewsCount + 1
+                         ) ||
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly(['commentsCount', 'updatedAt']) &&
+                           incoming().commentsCount <= existing().commentsCount + 1
+                         )
+                       );
+
+      allow delete: if isSignedIn() && isValidId(videoId) && (existing().creatorId == request.auth.uid || isAdmin());
+
+      match /comments/{commentId} {
+        allow get, list: if isSignedIn();
+        allow create: if isSignedIn() && isNotBanned() && isValidId(commentId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().moderationStatus == 'approved' &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidComment(incoming());
+        allow update: if isAdmin() && isValidId(commentId) && isValidComment(incoming());
+        allow delete: if isSignedIn() && isValidId(commentId) && (existing().userId == request.auth.uid || isAdmin());
+      }
+    }
+
+    match /quran_rooms/{roomId} {
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn() && isNotBanned() && isValidId(roomId) &&
+                       incoming().hostId == request.auth.uid &&
+                       incoming().participantCount == 1 &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidQuranRoom(incoming());
+      allow update: if isSignedIn() && isValidId(roomId) && isValidQuranRoom(incoming()) &&
+                       incoming().hostId == existing().hostId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       (
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly(['participantCount', 'updatedAt']) &&
+                           incoming().participantCount <= existing().participantCount + 1 &&
+                           incoming().participantCount >= 1
+                         ) ||
+                         (
+                           (existing().hostId == request.auth.uid || isAdmin()) &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['roomStatus', 'scheduledLabel', 'updatedAt'])
+                         )
+                       );
+      allow delete: if isSignedIn() && isValidId(roomId) && (existing().hostId == request.auth.uid || isAdmin());
+    }
+
+    match /messages/{messageId} {
+      allow get, list: if isSignedIn() && request.auth.uid in resource.data.participantIds;
+      allow create: if isSignedIn() && isNotBanned() && isValidId(messageId) &&
+                       incoming().senderId == request.auth.uid &&
+                       request.auth.uid in incoming().participantIds &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       isValidMessage(incoming());
+      allow update: if isSignedIn() && isValidId(messageId) &&
+                       request.auth.uid in existing().participantIds &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['readAt']) &&
+                       incoming().readAt is timestamp && incoming().readAt <= request.time;
+      allow delete: if isSignedIn() && isValidId(messageId) && existing().senderId == request.auth.uid;
+    }
+
+    match /posts/{postId} {
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn() && isNotBanned() && isValidId(postId) &&
+                       incoming().authorId == request.auth.uid &&
+                       (incoming().pinned == false || isAdmin()) &&
+                       incoming().likesCount == 0 &&
+                       incoming().likedUserIds.size() == 0 &&
+                       incoming().votedUserIds.size() == 0 &&
+                       incoming().moderationStatus in ['approved', 'pending_review'] &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidPost(incoming());
+      allow update: if isSignedIn() && isValidId(postId) && isValidPost(incoming()) &&
+                       incoming().authorId == existing().authorId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       (
+                         isAdmin() ||
+                         incoming().diff(existing()).affectedKeys().hasOnly(['likedUserIds', 'likesCount', 'updatedAt']) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly(['pollVotes', 'votedUserIds', 'updatedAt'])
+                       );
+      allow delete: if isSignedIn() && isValidId(postId) && (existing().authorId == request.auth.uid || isAdmin());
+    }
+
+    match /support_tickets/{ticketId} {
+      allow get: if isSignedIn() && isValidId(ticketId) && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() && isValidId(ticketId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().status == 'open' &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidSupportTicket(incoming());
+      allow update: if isAdmin() && isValidId(ticketId) && isValidSupportTicket(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+      allow delete: if isAdmin() && isValidId(ticketId);
+    }
+
+    match /reports/{reportId} {
+      allow get: if isSignedIn() && isValidId(reportId) && (existing().reporterId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.reporterId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() && isValidId(reportId) &&
+                       incoming().reporterId == request.auth.uid &&
+                       incoming().status == 'pending' &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidReport(incoming());
+      allow update: if isAdmin() && isValidId(reportId) && isValidReport(incoming()) &&
+                       incoming().reporterId == existing().reporterId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+      allow delete: if isAdmin() && isValidId(reportId);
+    }
+  }
+}
