@@ -77,8 +77,9 @@ fun QuranAudioPlayerBar(
                     modifier = Modifier.weight(1f)
                 ) {
                     Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.primary
+                        shape = RoundedCornerShape(8.dp),
+                        color = MaterialTheme.colorScheme.background,
+                        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary)
                     ) {
                         IconButton(
                             onClick = onPlayOrPause,
@@ -88,17 +89,17 @@ fun QuranAudioPlayerBar(
                                 audioState.isBuffering -> CircularProgressIndicator(
                                     modifier = Modifier.size(20.dp),
                                     strokeWidth = 2.dp,
-                                    color = MaterialTheme.colorScheme.onPrimary
+                                    color = MaterialTheme.colorScheme.primary
                                 )
                                 audioState.isPlaying -> Icon(
                                     imageVector = Icons.Rounded.Pause,
                                     contentDescription = "إيقاف التلاوة مؤقتاً",
-                                    tint = MaterialTheme.colorScheme.onPrimary
+                                    tint = MaterialTheme.colorScheme.primary
                                 )
                                 else -> Icon(
                                     imageVector = Icons.Rounded.PlayArrow,
                                     contentDescription = "تشغيل التلاوة",
-                                    tint = MaterialTheme.colorScheme.onPrimary
+                                    tint = MaterialTheme.colorScheme.primary
                                 )
                             }
                         }
@@ -200,6 +201,9 @@ fun QuranAudioPlayerBar(
                     FilterChip(
                         selected = audioState.reciter.id == reciter.id,
                         onClick = { onSelectReciter(reciter) },
+                        shape = RoundedCornerShape(6.dp),
+                        colors = xFilterChipColors(),
+                        border = xFilterChipBorder(selected = audioState.reciter.id == reciter.id),
                         label = { Text(reciter.arabicName, style = MaterialTheme.typography.labelSmall) },
                         modifier = Modifier.testTag("reciter_chip_${reciter.id}")
                     )
@@ -220,6 +224,9 @@ fun QuranAudioPlayerBar(
                     FilterChip(
                         selected = audioState.speed == speed,
                         onClick = { onSelectSpeed(speed) },
+                        shape = RoundedCornerShape(6.dp),
+                        colors = xFilterChipColors(),
+                        border = xFilterChipBorder(selected = audioState.speed == speed),
                         label = { Text("${speed}x", style = MaterialTheme.typography.labelSmall) }
                     )
                 }

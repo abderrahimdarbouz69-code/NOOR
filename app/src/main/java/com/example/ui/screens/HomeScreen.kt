@@ -293,7 +293,7 @@ fun HomeScreen(
                             val isDone = prayer.key in loggedPrayers
                             Column(
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(12.dp))
+                                    .clip(RoundedCornerShape(8.dp))
                                     .clickable { onTogglePrayerLogged(prayer.key) }
                                     .padding(horizontal = 8.dp, vertical = 6.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally

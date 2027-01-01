@@ -124,9 +124,9 @@ fun QiblaCompassCard(
     val animatedNeedle by animateFloatAsState(targetValue = relativeQibla, label = "qibla_needle")
     val isAligned = abs(((relativeQibla + 180f) % 360f) - 180f) < 8f
 
-    val dialColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)
+    val dialColor = MaterialTheme.colorScheme.outline
     val qiblaColor = if (isAligned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary
-    val northColor = MaterialTheme.colorScheme.error.copy(alpha = 0.85f)
+    val northColor = MaterialTheme.colorScheme.onSurfaceVariant
 
     LiquidGlassCard(goldBorder = isAligned, modifier = modifier.fillMaxWidth()) {
         Row(
@@ -165,8 +165,8 @@ fun QiblaCompassCard(
                 val center = Offset(size.width / 2f, size.height / 2f)
                 val radius = size.minDimension / 2f - 8f
 
-                drawCircle(color = dialColor, radius = radius, center = center, style = Stroke(width = 4f))
-                drawCircle(color = qiblaColor.copy(alpha = 0.14f), radius = radius - 10f, center = center)
+                drawCircle(color = dialColor, radius = radius, center = center, style = Stroke(width = 3f))
+                drawCircle(color = qiblaColor, radius = radius - 12f, center = center, style = Stroke(width = 1f))
 
                 // North tick (relative to device heading)
                 rotate(degrees = -azimuthDegrees, pivot = center) {
@@ -223,8 +223,9 @@ fun QiblaCompassCard(
         if (hasSensors && sensorAccuracy <= SensorManager.SENSOR_STATUS_ACCURACY_LOW) {
             Spacer(modifier = Modifier.height(8.dp))
             Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f),
+                shape = RoundedCornerShape(8.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(

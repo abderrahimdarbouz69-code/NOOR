@@ -55,6 +55,10 @@ import com.example.model.SocialPost
 import com.example.model.SupportTicket
 import com.example.model.UserProfile
 import com.example.ui.components.LiquidGlassCard
+import com.example.ui.components.XButtonDefaults
+import com.example.ui.components.xFilterChipBorder
+import com.example.ui.components.xFilterChipColors
+import com.example.ui.components.xTextFieldColors
 import com.example.ui.theme.AmiriFontFamily
 
 @Composable
@@ -111,7 +115,13 @@ fun OwnerControlCenterScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(Modifier.height(16.dp))
-            Button(onClick = onBack, modifier = Modifier.testTag("owner_access_denied_back_btn")) {
+            Button(
+                onClick = onBack,
+                shape = XButtonDefaults.shape,
+                colors = XButtonDefaults.primaryColors(),
+                border = XButtonDefaults.primaryBorder(),
+                modifier = Modifier.testTag("owner_access_denied_back_btn")
+            ) {
                 Text("العودة")
             }
         }
@@ -224,30 +234,45 @@ fun OwnerControlCenterScreen(
             FilterChip(
                 selected = selectedTab == 0,
                 onClick = { selectedTab = 0 },
+                shape = RoundedCornerShape(6.dp),
+                colors = xFilterChipColors(),
+                border = xFilterChipBorder(selected = selectedTab == 0),
                 label = { Text("نظرة عامة") },
                 modifier = Modifier.testTag("owner_tab_overview")
             )
             FilterChip(
                 selected = selectedTab == 1,
                 onClick = { selectedTab = 1 },
+                shape = RoundedCornerShape(6.dp),
+                colors = xFilterChipColors(),
+                border = xFilterChipBorder(selected = selectedTab == 1),
                 label = { Text("الحسابات (${allUsers.size})") },
                 modifier = Modifier.testTag("owner_tab_users")
             )
             FilterChip(
                 selected = selectedTab == 2,
                 onClick = { selectedTab = 2 },
+                shape = RoundedCornerShape(6.dp),
+                colors = xFilterChipColors(),
+                border = xFilterChipBorder(selected = selectedTab == 2),
                 label = { Text("المحتوى (${allPosts.size + allVideos.size})") },
                 modifier = Modifier.testTag("owner_tab_content")
             )
             FilterChip(
                 selected = selectedTab == 3,
                 onClick = { selectedTab = 3 },
+                shape = RoundedCornerShape(6.dp),
+                colors = xFilterChipColors(),
+                border = xFilterChipBorder(selected = selectedTab == 3),
                 label = { Text("البلاغات والتذاكر (${openReportsCount + openTicketsCount})") },
                 modifier = Modifier.testTag("owner_tab_reports")
             )
             FilterChip(
                 selected = selectedTab == 4,
                 onClick = { selectedTab = 4 },
+                shape = RoundedCornerShape(6.dp),
+                colors = xFilterChipColors(),
+                border = xFilterChipBorder(selected = selectedTab == 4),
                 label = { Text("حلقات القرآن (${allRooms.size})") },
                 modifier = Modifier.testTag("owner_tab_rooms")
             )
@@ -332,6 +357,8 @@ fun OwnerControlCenterScreen(
                                     onValueChange = { announcementBody = it },
                                     label = { Text("نص الإعلان الرسمي") },
                                     minLines = 3,
+                                    shape = RoundedCornerShape(8.dp),
+                                    colors = xTextFieldColors(),
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .testTag("owner_announcement_body_input")
@@ -403,6 +430,8 @@ fun OwnerControlCenterScreen(
                             label = { Text("ابحث بالاسم أو @username أو المدينة") },
                             leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                             singleLine = true,
+                            shape = RoundedCornerShape(8.dp),
+                            colors = xTextFieldColors(),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("owner_user_search_input")
@@ -439,10 +468,38 @@ fun OwnerControlCenterScreen(
                                 .horizontalScroll(rememberScrollState()),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            FilterChip(selected = contentFilter == "all", onClick = { contentFilter = "all" }, label = { Text("الكل") })
-                            FilterChip(selected = contentFilter == "pending", onClick = { contentFilter = "pending" }, label = { Text("قيد المراجعة") })
-                            FilterChip(selected = contentFilter == "pinned", onClick = { contentFilter = "pinned" }, label = { Text("المثبّتة") })
-                            FilterChip(selected = contentFilter == "removed", onClick = { contentFilter = "removed" }, label = { Text("المزالة") })
+                            FilterChip(
+                                selected = contentFilter == "all",
+                                onClick = { contentFilter = "all" },
+                                shape = RoundedCornerShape(6.dp),
+                                colors = xFilterChipColors(),
+                                border = xFilterChipBorder(selected = contentFilter == "all"),
+                                label = { Text("الكل") }
+                            )
+                            FilterChip(
+                                selected = contentFilter == "pending",
+                                onClick = { contentFilter = "pending" },
+                                shape = RoundedCornerShape(6.dp),
+                                colors = xFilterChipColors(),
+                                border = xFilterChipBorder(selected = contentFilter == "pending"),
+                                label = { Text("قيد المراجعة") }
+                            )
+                            FilterChip(
+                                selected = contentFilter == "pinned",
+                                onClick = { contentFilter = "pinned" },
+                                shape = RoundedCornerShape(6.dp),
+                                colors = xFilterChipColors(),
+                                border = xFilterChipBorder(selected = contentFilter == "pinned"),
+                                label = { Text("المثبّتة") }
+                            )
+                            FilterChip(
+                                selected = contentFilter == "removed",
+                                onClick = { contentFilter = "removed" },
+                                shape = RoundedCornerShape(6.dp),
+                                colors = xFilterChipColors(),
+                                border = xFilterChipBorder(selected = contentFilter == "removed"),
+                                label = { Text("المزالة") }
+                            )
                         }
                     }
 

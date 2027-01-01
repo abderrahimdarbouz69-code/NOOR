@@ -46,6 +46,8 @@ import com.example.model.BookmarkType
 import com.example.model.IslamicLesson
 import com.example.model.TajweedRule
 import com.example.model.UserBookmark
+import com.example.ui.components.xFilterChipBorder
+import com.example.ui.components.xFilterChipColors
 import com.example.ui.theme.AmiriFontFamily
 
 @Composable
@@ -90,18 +92,27 @@ fun LearnScreen(
                     FilterChip(
                         selected = selectedTab == 0,
                         onClick = { selectedTab = 0 },
+                        shape = RoundedCornerShape(6.dp),
+                        colors = xFilterChipColors(),
+                        border = xFilterChipBorder(selected = selectedTab == 0),
                         label = { Text("قواعد التجويد") },
                         modifier = Modifier.testTag("learn_tab_tajweed")
                     )
                     FilterChip(
                         selected = selectedTab == 1,
                         onClick = { selectedTab = 1 },
+                        shape = RoundedCornerShape(6.dp),
+                        colors = xFilterChipColors(),
+                        border = xFilterChipBorder(selected = selectedTab == 1),
                         label = { Text("دروس مبسطة") },
                         modifier = Modifier.testTag("learn_tab_lessons")
                     )
                     FilterChip(
                         selected = selectedTab == 2,
                         onClick = { selectedTab = 2 },
+                        shape = RoundedCornerShape(6.dp),
+                        colors = xFilterChipColors(),
+                        border = xFilterChipBorder(selected = selectedTab == 2),
                         label = { Text("محفوظاتي (${bookmarks.size})") },
                         modifier = Modifier.testTag("learn_tab_bookmarks")
                     )
@@ -181,8 +192,9 @@ fun LearnScreen(
                                 )
 
                                 Surface(
-                                    shape = RoundedCornerShape(12.dp),
-                                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f),
+                                    shape = RoundedCornerShape(8.dp),
+                                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Column(modifier = Modifier.padding(12.dp)) {
@@ -359,8 +371,10 @@ fun LearnScreen(
                     ) {
                         items(bookmarks, key = { it.id }) { bm ->
                             Card(
-                                shape = RoundedCornerShape(16.dp),
-                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                                shape = RoundedCornerShape(8.dp),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                                colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                             ) {
                                 Column(
                                     modifier = Modifier.padding(16.dp),

@@ -73,10 +73,10 @@ fun PublicProfileAvatar(
         modifier = Modifier
             .size(sizeDp.dp)
             .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.primaryContainer)
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .border(
-                width = if (profile.verifiedBadge) 2.dp else 1.dp,
-                color = if (profile.verifiedBadge) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                width = 1.dp,
+                color = if (profile.verifiedBadge) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
                 shape = CircleShape
             ),
         contentAlignment = Alignment.Center
@@ -136,8 +136,8 @@ fun PublicProfilePreviewSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = com.example.ui.theme.XBlack,
-        contentColor = com.example.ui.theme.XWhite
+        containerColor = MaterialTheme.colorScheme.surface,
+        contentColor = MaterialTheme.colorScheme.onSurface
     ) {
         Column(
             modifier = Modifier
@@ -192,8 +192,8 @@ fun PublicProfilePreviewSheet(
             if (isPrivate) {
                 Surface(
                     shape = RoundedCornerShape(8.dp),
-                    color = com.example.ui.theme.XSubtleSurface,
-                    border = androidx.compose.foundation.BorderStroke(1.dp, com.example.ui.theme.XBorderGray),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -337,8 +337,8 @@ fun PublicProfilePreviewSheet(
                         items(userVideos, key = { it.id }) { video ->
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
-                                color = com.example.ui.theme.XBlack,
-                                border = androidx.compose.foundation.BorderStroke(1.dp, com.example.ui.theme.XBorderGray),
+                                color = MaterialTheme.colorScheme.surface,
+                                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(8.dp))
@@ -375,8 +375,8 @@ fun PublicProfilePreviewSheet(
                         items(userPosts, key = { it.id }) { post ->
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
-                                color = com.example.ui.theme.XBlack,
-                                border = androidx.compose.foundation.BorderStroke(1.dp, com.example.ui.theme.XBorderGray),
+                                color = MaterialTheme.colorScheme.surface,
+                                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {

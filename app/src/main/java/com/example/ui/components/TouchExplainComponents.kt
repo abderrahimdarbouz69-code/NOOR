@@ -127,8 +127,8 @@ fun TouchExplainableText(
     var lastTapPosition by remember(text, kind) { mutableStateOf(Offset.Zero) }
     var dispatchJob by remember(text, kind) { mutableStateOf<Job?>(null) }
 
-    val highlightBg = MaterialTheme.colorScheme.secondaryContainer
-    val highlightText = MaterialTheme.colorScheme.onSecondaryContainer
+    val highlightBg = MaterialTheme.colorScheme.surfaceContainerHigh
+    val highlightText = MaterialTheme.colorScheme.onSurface
 
     val annotatedText: AnnotatedString = remember(text, selectedRange, highlightBg, highlightText) {
         buildAnnotatedString {
@@ -292,9 +292,9 @@ fun MushafContinuousText(
     var lastTapPosition by remember(ayahs) { mutableStateOf(Offset.Zero) }
     var dispatchJob by remember(ayahs) { mutableStateOf<Job?>(null) }
 
-    val highlightWordBg = MaterialTheme.colorScheme.secondaryContainer
-    val highlightWordText = MaterialTheme.colorScheme.onSecondaryContainer
-    val highlightAyahBg = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+    val highlightWordBg = MaterialTheme.colorScheme.surfaceContainerHigh
+    val highlightWordText = MaterialTheme.colorScheme.onSurface
+    val highlightAyahBg = MaterialTheme.colorScheme.surfaceContainerHigh
     val markerColor = MaterialTheme.colorScheme.secondary
     val baseColor = MaterialTheme.colorScheme.onSurface
 
@@ -555,7 +555,7 @@ fun ScholarlyPanel(
                     shape = RoundedCornerShape(8.dp)
                 ),
             shape = RoundedCornerShape(8.dp),
-            color = com.example.ui.theme.XSubtleSurface
+            color = MaterialTheme.colorScheme.surfaceContainerHigh
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(
@@ -631,7 +631,7 @@ fun GestureGuideStrip(
             .fillMaxWidth()
             .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp)),
         shape = RoundedCornerShape(8.dp),
-        color = com.example.ui.theme.XBlack
+        color = MaterialTheme.colorScheme.surface
     ) {
         Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
             Row(

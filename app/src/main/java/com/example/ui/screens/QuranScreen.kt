@@ -932,6 +932,7 @@ fun QuranScreen(
             translationEdition = translationEdition,
             onChangeFontSize = { onSaveReaderStyle(it, null, null) },
             onChangeLineHeight = { onSaveReaderStyle(null, it, null) },
+            onChangeReaderTheme = { onSaveReaderStyle(null, null, it) },
             onChangeDisplayMode = { newMode ->
                 if (displayMode != newMode) {
                     val anchor = currentVisibleAyahNumber

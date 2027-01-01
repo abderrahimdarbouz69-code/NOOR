@@ -199,8 +199,9 @@ fun SocialProfileHeaderCard(
                             .padding(10.dp)
                     ) {
                         Surface(
-                            shape = RoundedCornerShape(50),
-                            color = Color.Black.copy(alpha = 0.52f)
+                            shape = RoundedCornerShape(6.dp),
+                            color = MaterialTheme.colorScheme.background,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
                         ) {
                             IconButton(
                                 onClick = { showCoverMenu = true },
@@ -216,7 +217,9 @@ fun SocialProfileHeaderCard(
                         }
                         DropdownMenu(
                             expanded = showCoverMenu,
-                            onDismissRequest = { showCoverMenu = false }
+                            onDismissRequest = { showCoverMenu = false },
+                            containerColor = MaterialTheme.colorScheme.background,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
                         ) {
                             DropdownMenuItem(
                                 text = { Text("تغيير صورة الغلاف") },
@@ -302,7 +305,9 @@ fun SocialProfileHeaderCard(
 
                     DropdownMenu(
                         expanded = showAvatarMenu,
-                        onDismissRequest = { showAvatarMenu = false }
+                        onDismissRequest = { showAvatarMenu = false },
+                        containerColor = MaterialTheme.colorScheme.background,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
                     ) {
                         DropdownMenuItem(
                             text = { Text("رفع / تغيير الصورة الشخصية") },
@@ -335,8 +340,9 @@ fun SocialProfileHeaderCard(
                     horizontalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     Surface(
-                        shape = RoundedCornerShape(50),
-                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f)
+                        shape = RoundedCornerShape(6.dp),
+                        color = MaterialTheme.colorScheme.background,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -416,7 +422,7 @@ fun SocialProfileHeaderCard(
                     Text(
                         text = bio,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.9f),
+                        color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 4,
                         overflow = TextOverflow.Ellipsis
                     )

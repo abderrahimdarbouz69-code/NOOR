@@ -68,9 +68,9 @@ fun EditProfileDialog(
 
     AlertDialog(
         onDismissRequest = { if (!isSaving) onDismiss() },
-        containerColor = com.example.ui.theme.XBlack,
-        titleContentColor = com.example.ui.theme.XWhite,
-        textContentColor = com.example.ui.theme.XWhite,
+        containerColor = MaterialTheme.colorScheme.surface,
+        titleContentColor = MaterialTheme.colorScheme.onSurface,
+        textContentColor = MaterialTheme.colorScheme.onSurface,
         shape = RoundedCornerShape(8.dp),
         title = {
             Text(
@@ -217,9 +217,9 @@ fun ProfileQrDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = com.example.ui.theme.XBlack,
-        titleContentColor = com.example.ui.theme.XWhite,
-        textContentColor = com.example.ui.theme.XWhite,
+        containerColor = MaterialTheme.colorScheme.surface,
+        titleContentColor = MaterialTheme.colorScheme.onSurface,
+        textContentColor = MaterialTheme.colorScheme.onSurface,
         shape = RoundedCornerShape(8.dp),
         title = {
             Text(
@@ -285,6 +285,9 @@ fun ProfileQrDialog(
                         }
                         context.startActivity(Intent.createChooser(intent, "مشاركة رابط الحساب"))
                     },
+                    shape = XButtonDefaults.shape,
+                    colors = XButtonDefaults.secondaryColors(),
+                    border = XButtonDefaults.secondaryBorder(),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(16.dp))

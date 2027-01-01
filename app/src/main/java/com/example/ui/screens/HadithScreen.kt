@@ -53,6 +53,9 @@ import com.example.ui.components.ScholarlyPanel
 import com.example.ui.components.TouchExplainKind
 import com.example.ui.components.TouchExplainableText
 import com.example.ui.components.WordExplanationBanner
+import com.example.ui.components.xFilterChipBorder
+import com.example.ui.components.xFilterChipColors
+import com.example.ui.components.xTextFieldColors
 import com.example.ui.theme.AmiriFontFamily
 
 @Composable
@@ -106,6 +109,9 @@ fun HadithScreen(
                         FilterChip(
                             selected = selectedCategory == category,
                             onClick = { onSelectCategory(category) },
+                            shape = RoundedCornerShape(6.dp),
+                            colors = xFilterChipColors(),
+                            border = xFilterChipBorder(selected = selectedCategory == category),
                             label = { Text(category.arabicTitle) },
                             modifier = Modifier.testTag("hadith_cat_${category.id}")
                         )
@@ -125,7 +131,8 @@ fun HadithScreen(
                         }
                     },
                     singleLine = true,
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(8.dp),
+                    colors = xTextFieldColors(),
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("hadith_search_input")

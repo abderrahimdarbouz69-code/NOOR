@@ -996,7 +996,7 @@ class NourUserRepository(
         val path = "users/${uid ?: "unauthenticated"}"
         return try {
             val verifiedUid = requireUserId()
-            val safeTheme = if (cosmeticTheme in listOf("emerald_sanctuary", "royal_gold", "night_sky", "madinah_rose")) {
+            val safeTheme = if (cosmeticTheme in listOf("emerald_sanctuary", "royal_gold", "night_sky", "madinah_rose", "x_classic")) {
                 cosmeticTheme
             } else {
                 "emerald_sanctuary"

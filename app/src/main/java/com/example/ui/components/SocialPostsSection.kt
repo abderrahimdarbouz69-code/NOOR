@@ -96,17 +96,26 @@ fun SocialPostsFeedSection(
                 FilterChip(
                     selected = postType == "text",
                     onClick = { postType = "text" },
+                    shape = RoundedCornerShape(6.dp),
+                    colors = xFilterChipColors(),
+                    border = xFilterChipBorder(selected = postType == "text"),
                     label = { Text("منشور") }
                 )
                 FilterChip(
                     selected = postType == "poll",
                     onClick = { postType = "poll" },
+                    shape = RoundedCornerShape(6.dp),
+                    colors = xFilterChipColors(),
+                    border = xFilterChipBorder(selected = postType == "poll"),
                     leadingIcon = { Icon(Icons.Rounded.HowToVote, contentDescription = null, modifier = Modifier.size(16.dp)) },
                     label = { Text("استطلاع") }
                 )
                 FilterChip(
                     selected = postType == "story_note",
                     onClick = { postType = "story_note" },
+                    shape = RoundedCornerShape(6.dp),
+                    colors = xFilterChipColors(),
+                    border = xFilterChipBorder(selected = postType == "story_note"),
                     label = { Text("خاطرة سريعة") }
                 )
             }
@@ -118,6 +127,8 @@ fun SocialPostsFeedSection(
                     onValueChange = { pollQuestion = it },
                     label = { Text("سؤال الاستطلاع") },
                     singleLine = true,
+                    shape = RoundedCornerShape(8.dp),
+                    colors = xTextFieldColors(),
                     modifier = Modifier.fillMaxWidth().testTag("poll_question_input")
                 )
                 Spacer(modifier = Modifier.height(6.dp))
@@ -126,6 +137,8 @@ fun SocialPostsFeedSection(
                     onValueChange = { pollOpt1 = it },
                     label = { Text("الخيار الأول") },
                     singleLine = true,
+                    shape = RoundedCornerShape(8.dp),
+                    colors = xTextFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(modifier = Modifier.height(6.dp))
@@ -134,6 +147,8 @@ fun SocialPostsFeedSection(
                     onValueChange = { pollOpt2 = it },
                     label = { Text("الخيار الثاني") },
                     singleLine = true,
+                    shape = RoundedCornerShape(8.dp),
+                    colors = xTextFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(modifier = Modifier.height(6.dp))
@@ -142,6 +157,8 @@ fun SocialPostsFeedSection(
                     onValueChange = { pollOpt3 = it },
                     label = { Text("الخيار الثالث (اختياري)") },
                     singleLine = true,
+                    shape = RoundedCornerShape(8.dp),
+                    colors = xTextFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(modifier = Modifier.height(6.dp))
@@ -153,6 +170,8 @@ fun SocialPostsFeedSection(
                 placeholder = { Text("اكتب نصاً نافعاً... يمكنك إضافة وسوم مثل #تدبر #القرآن") },
                 minLines = 2,
                 maxLines = 5,
+                shape = RoundedCornerShape(8.dp),
+                colors = xTextFieldColors(),
                 modifier = Modifier.fillMaxWidth().testTag("post_body_input")
             )
             Spacer(modifier = Modifier.height(6.dp))
@@ -161,6 +180,8 @@ fun SocialPostsFeedSection(
                 onValueChange = { sourceInput = it },
                 label = { Text("المرجع أو المصدر الموثق (اختياري)") },
                 singleLine = true,
+                shape = RoundedCornerShape(8.dp),
+                colors = xTextFieldColors(),
                 modifier = Modifier.fillMaxWidth()
             )
             Spacer(modifier = Modifier.height(8.dp))
@@ -234,12 +255,18 @@ fun SocialPostsFeedSection(
                         FilterChip(
                             selected = activeHashtag.isEmpty(),
                             onClick = { activeHashtag = "" },
+                            shape = RoundedCornerShape(6.dp),
+                            colors = xFilterChipColors(),
+                            border = xFilterChipBorder(selected = activeHashtag.isEmpty()),
                             label = { Text("كل الوسوم") }
                         )
                         tags.forEach { tag ->
                             FilterChip(
                                 selected = activeHashtag == tag,
                                 onClick = { activeHashtag = if (activeHashtag == tag) "" else tag },
+                                shape = RoundedCornerShape(6.dp),
+                                colors = xFilterChipColors(),
+                                border = xFilterChipBorder(selected = activeHashtag == tag),
                                 label = { Text(tag) }
                             )
                         }
@@ -335,11 +362,16 @@ fun SocialPostsFeedSection(
                                             }
                                             LinearProgressIndicator(
                                                 progress = { pct },
-                                                modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50))
+                                                color = MaterialTheme.colorScheme.primary,
+                                                trackColor = MaterialTheme.colorScheme.outline,
+                                                modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(4.dp))
                                             )
                                         } else {
                                             OutlinedButton(
                                                 onClick = { onVotePoll(post, idx) },
+                                                shape = XButtonDefaults.shape,
+                                                colors = XButtonDefaults.secondaryColors(),
+                                                border = XButtonDefaults.secondaryBorder(),
                                                 modifier = Modifier.fillMaxWidth()
                                             ) {
                                                 Text(option)

@@ -5,6 +5,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -66,17 +67,52 @@ data class QuranReaderPalette(
     val divider: Color
 )
 
-fun paletteForQuranTheme(@Suppress("UNUSED_PARAMETER") theme: QuranReaderTheme): QuranReaderPalette = QuranReaderPalette(
-    background = Color(0xFF000000),
-    surface = Color(0xFF000000),
-    surfaceHighlight = Color(0xFF0A0A0A),
-    tafsirBackground = Color(0xFF0A0A0A),
-    primaryText = Color(0xFFFFFFFF),
-    secondaryText = Color(0xFF71767B),
-    accent = Color(0xFFFFFFFF),
-    gold = Color(0xFFFFFFFF),
-    divider = Color(0xFF2F3336)
-)
+fun paletteForQuranTheme(theme: QuranReaderTheme): QuranReaderPalette = when (theme) {
+    QuranReaderTheme.DARK_EMERALD -> QuranReaderPalette(
+        background = Color(0xFF041410),
+        surface = Color(0xFF08201A),
+        surfaceHighlight = Color(0xFF0F3329),
+        tafsirBackground = Color(0xFF0A261F),
+        primaryText = Color(0xFFF2F6F4),
+        secondaryText = Color(0xFF9EB9AE),
+        accent = Color(0xFF10B981),
+        gold = Color(0xFFD4AF37),
+        divider = Color(0xFF1F4035)
+    )
+    QuranReaderTheme.AMOLED_NIGHT -> QuranReaderPalette(
+        background = Color(0xFF000000),
+        surface = Color(0xFF0A0A0A),
+        surfaceHighlight = Color(0xFF161616),
+        tafsirBackground = Color(0xFF101010),
+        primaryText = Color(0xFFF5F5F5),
+        secondaryText = Color(0xFFA0A5AA),
+        accent = Color(0xFF10B981),
+        gold = Color(0xFFD4AF37),
+        divider = Color(0xFF282B2E)
+    )
+    QuranReaderTheme.WARM_SEPIA -> QuranReaderPalette(
+        background = Color(0xFFF5ECD7),
+        surface = Color(0xFFFAF4E6),
+        surfaceHighlight = Color(0xFFEBE0C4),
+        tafsirBackground = Color(0xFFEFE4C9),
+        primaryText = Color(0xFF2A2016),
+        secondaryText = Color(0xFF6B5C47),
+        accent = Color(0xFF0D5C46),
+        gold = Color(0xFF9B711C),
+        divider = Color(0xFFD5C7A5)
+    )
+    QuranReaderTheme.LIGHT_CRISP -> QuranReaderPalette(
+        background = Color(0xFFFFFFFF),
+        surface = Color(0xFFF8FAF9),
+        surfaceHighlight = Color(0xFFEBF2EF),
+        tafsirBackground = Color(0xFFF2F7F5),
+        primaryText = Color(0xFF11211B),
+        secondaryText = Color(0xFF536960),
+        accent = Color(0xFF0D5C46),
+        gold = Color(0xFFA67B1B),
+        divider = Color(0xFFD8E2DE)
+    )
+}
 
 @Composable
 fun QuranAyahCard(
@@ -218,8 +254,9 @@ fun QuranAyahCard(
             if (!translationText.isNullOrBlank() && translationEdition.isNotBlank()) {
                 Spacer(modifier = Modifier.height(10.dp))
                 Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color = palette.background.copy(alpha = 0.55f),
+                    shape = RoundedCornerShape(8.dp),
+                    color = palette.tafsirBackground,
+                    border = BorderStroke(1.dp, palette.divider),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {

@@ -42,7 +42,8 @@ object NourPlatformRules {
         CosmeticThemeOption("emerald_sanctuary", "روضة الزمرد", 0L, "المظهر الأسود والزمردي الهادئ"),
         CosmeticThemeOption("royal_gold", "الذهب الملكي", 0L, "لمسة ذهبية دافئة للبطاقات"),
         CosmeticThemeOption("night_sky", "سماء الفجر", 0L, "تدرجات ليلية مريحة للعين"),
-        CosmeticThemeOption("madinah_rose", "نفحة المدينة", 0L, "أجواء هادئة مستوحاة من السكينة")
+        CosmeticThemeOption("madinah_rose", "نفحة المدينة", 0L, "أجواء هادئة مستوحاة من السكينة"),
+        CosmeticThemeOption("x_classic", "ثيم X الإسلامي", 0L, "أسود كامل مثل X مع شارات وروابط زرقاء وهلال إسلامي")
     )
 
     data class NameOfAllah(

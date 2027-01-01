@@ -97,6 +97,9 @@ fun SettingsPrivacySection(
                     FilterChip(
                         selected = lang == option,
                         onClick = { onChangeLanguage(option) },
+                        shape = RoundedCornerShape(6.dp),
+                        colors = xFilterChipColors(),
+                        border = xFilterChipBorder(selected = lang == option),
                         label = { Text(option.nativeLabel) },
                         modifier = Modifier.weight(1f).testTag("settings_lang_${option.code}")
                     )
@@ -148,11 +151,17 @@ fun SettingsPrivacySection(
                 FilterChip(
                     selected = localSettings.profileVisibility == "public",
                     onClick = { onChangeDataAndPrivacy(null, null, null, "public") },
+                    shape = RoundedCornerShape(6.dp),
+                    colors = xFilterChipColors(),
+                    border = xFilterChipBorder(selected = localSettings.profileVisibility == "public"),
                     label = { Text("حساب عام") }
                 )
                 FilterChip(
                     selected = localSettings.profileVisibility == "private",
                     onClick = { onChangeDataAndPrivacy(null, null, null, "private") },
+                    shape = RoundedCornerShape(6.dp),
+                    colors = xFilterChipColors(),
+                    border = xFilterChipBorder(selected = localSettings.profileVisibility == "private"),
                     label = { Text("حساب خاص") }
                 )
             }
@@ -182,6 +191,9 @@ fun SettingsPrivacySection(
                         cacheBytes = computeDirBytes(context.cacheDir)
                         statusNotice = "تم تحرير ${formatBytes(freedAudio + freedCache)} من التخزين المحلي."
                     },
+                    shape = XButtonDefaults.shape,
+                    colors = XButtonDefaults.secondaryColors(),
+                    border = XButtonDefaults.secondaryBorder(),
                     modifier = Modifier.weight(1f).testTag("clear_cache_button")
                 ) {
                     Icon(Icons.Rounded.CleaningServices, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -198,6 +210,9 @@ fun SettingsPrivacySection(
                         }
                         context.startActivity(Intent.createChooser(sendIntent, "تصدير بيانات نور (JSON)"))
                     },
+                    shape = XButtonDefaults.shape,
+                    colors = XButtonDefaults.secondaryColors(),
+                    border = XButtonDefaults.secondaryBorder(),
                     modifier = Modifier.weight(1f).testTag("export_data_button")
                 ) {
                     Icon(Icons.Rounded.Download, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -208,6 +223,9 @@ fun SettingsPrivacySection(
             Spacer(modifier = Modifier.height(6.dp))
             OutlinedButton(
                 onClick = onOpenPolicyViewer,
+                shape = XButtonDefaults.shape,
+                colors = XButtonDefaults.secondaryColors(),
+                border = XButtonDefaults.secondaryBorder(),
                 modifier = Modifier.fillMaxWidth().testTag("view_policy_button")
             ) {
                 Icon(Icons.Rounded.Description, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -314,9 +332,9 @@ fun SettingsPrivacySection(
     if (showDeleteDialog) {
         AlertDialog(
             onDismissRequest = { showDeleteDialog = false },
-            containerColor = com.example.ui.theme.XBlack,
-            titleContentColor = com.example.ui.theme.XWhite,
-            textContentColor = com.example.ui.theme.XWhite,
+            containerColor = MaterialTheme.colorScheme.surface,
+            titleContentColor = MaterialTheme.colorScheme.onSurface,
+            textContentColor = MaterialTheme.colorScheme.onSurface,
             shape = RoundedCornerShape(8.dp),
             title = { Text("تأكيد حذف الحساب") },
             text = {
@@ -349,9 +367,9 @@ fun SettingsPrivacySection(
         var message by remember { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = { showSupportDialog = false },
-            containerColor = com.example.ui.theme.XBlack,
-            titleContentColor = com.example.ui.theme.XWhite,
-            textContentColor = com.example.ui.theme.XWhite,
+            containerColor = MaterialTheme.colorScheme.surface,
+            titleContentColor = MaterialTheme.colorScheme.onSurface,
+            textContentColor = MaterialTheme.colorScheme.onSurface,
             shape = RoundedCornerShape(8.dp),
             title = { Text("إرسال رسالة للدعم") },
             text = {

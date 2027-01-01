@@ -565,6 +565,12 @@ fun AccountScreen(
 
                     CreatorStudioAnalyticsSection(myVideos = myVideos, onDeleteVideo = onDeleteVideo, onOpenCommunityUpload = onNavigateToCommunity)
                     WatchLibrarySection(watchLibrary = watchLibrary, onRemoveEntry = onRemoveWatchEntry)
+                    com.example.ui.components.ThemeCustomizerCard(
+                        currentCosmeticTheme = currentCosmetic,
+                        darkModeEnabled = localSettings.darkModeEnabled,
+                        onSelectCosmeticTheme = { themeId -> onUpdateAppearanceAndWellbeing(themeId, null, null, null) },
+                        onToggleDarkMode = { enabled -> onUpdateAppearanceAndWellbeing(null, null, null, enabled) }
+                    )
                     WellbeingAndSafetySection(
                         profile = profile,
                         sessionMinutes = sessionMinutes,
@@ -610,6 +616,9 @@ fun AccountScreen(
                             }
                         }
                     },
+                    shape = XButtonDefaults.shape,
+                    colors = XButtonDefaults.secondaryColors(),
+                    border = XButtonDefaults.secondaryBorder(),
                     modifier = Modifier.fillMaxWidth().testTag("sign_out_button")
                 ) {
                     Icon(Icons.AutoMirrored.Rounded.Logout, contentDescription = "تسجيل الخروج", modifier = Modifier.size(18.dp))
@@ -668,7 +677,12 @@ private fun ProfileEmptyStateCard(
             Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(34.dp))
             Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            OutlinedButton(onClick = onAction) { Text(actionLabel) }
+            OutlinedButton(
+                onClick = onAction,
+                shape = XButtonDefaults.shape,
+                colors = XButtonDefaults.secondaryColors(),
+                border = XButtonDefaults.secondaryBorder()
+            ) { Text(actionLabel) }
         }
     }
 }
@@ -722,7 +736,7 @@ private fun ProfilePostPreviewCard(
         if (post.sourceReference.isNotBlank()) {
             Text("المرجع: ${post.sourceReference}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
         }
-        HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+        HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), thickness = 1.dp, color = MaterialTheme.colorScheme.outline)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 Icon(Icons.Rounded.Favorite, contentDescription = null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(15.dp))
@@ -778,7 +792,13 @@ private fun AccountShortcutButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    OutlinedButton(onClick = onClick, modifier = modifier) {
+    OutlinedButton(
+        onClick = onClick,
+        shape = XButtonDefaults.shape,
+        colors = XButtonDefaults.secondaryColors(),
+        border = XButtonDefaults.secondaryBorder(),
+        modifier = modifier
+    ) {
         Icon(icon, contentDescription = label, modifier = Modifier.size(18.dp))
         Spacer(modifier = Modifier.size(6.dp))
         Text(label, maxLines = 1)

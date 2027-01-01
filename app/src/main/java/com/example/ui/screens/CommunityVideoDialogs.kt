@@ -69,6 +69,10 @@ import com.example.model.NoorVideo
 import com.example.model.VideoComment
 import com.example.ui.components.LiquidGlassCard
 import com.example.ui.components.VerifiedIslamicBadge
+import com.example.ui.components.XButtonDefaults
+import com.example.ui.components.xFilterChipBorder
+import com.example.ui.components.xFilterChipColors
+import com.example.ui.components.xTextFieldColors
 
 @Composable
 fun VideoPlayerDialog(
@@ -223,12 +227,18 @@ fun VideoPlayerDialog(
                             }
                             context.startActivity(Intent.createChooser(sendIntent, "مشاركة فيديو نور"))
                         },
+                        shape = XButtonDefaults.shape,
+                        colors = XButtonDefaults.secondaryColors(),
+                        border = XButtonDefaults.secondaryBorder(),
                         modifier = Modifier.testTag("player_share_button")
                     ) {
                         Text("مشاركة")
                     }
                     OutlinedButton(
                         onClick = onReport,
+                        shape = XButtonDefaults.shape,
+                        colors = XButtonDefaults.secondaryColors(),
+                        border = XButtonDefaults.secondaryBorder(),
                         modifier = Modifier.testTag("player_report_button")
                     ) {
                         Icon(Icons.Rounded.Flag, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -255,6 +265,8 @@ fun VideoPlayerDialog(
                         onValueChange = { commentText = it },
                         placeholder = { Text("اكتب تعليقاً نافعاً بأدب...") },
                         singleLine = true,
+                        shape = RoundedCornerShape(8.dp),
+                        colors = xTextFieldColors(),
                         modifier = Modifier
                             .weight(1f)
                             .testTag("comment_input")
@@ -454,6 +466,9 @@ fun VideoUploadDialog(
                                 PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)
                             )
                         },
+                        shape = XButtonDefaults.shape,
+                        colors = XButtonDefaults.primaryColors(),
+                        border = XButtonDefaults.primaryBorder(),
                         modifier = Modifier
                             .weight(1f)
                             .testTag("pick_video_button")
@@ -468,6 +483,9 @@ fun VideoUploadDialog(
                                 arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO)
                             )
                         },
+                        shape = XButtonDefaults.shape,
+                        colors = XButtonDefaults.secondaryColors(),
+                        border = XButtonDefaults.secondaryBorder(),
                         modifier = Modifier.testTag("request_camera_mic_button")
                     ) {
                         Icon(Icons.Rounded.Videocam, contentDescription = "إذن الكاميرا", modifier = Modifier.size(18.dp))
@@ -495,6 +513,8 @@ fun VideoUploadDialog(
                     onValueChange = { mediaUrl = it },
                     label = { Text("رابط فيديو HTTPS (MP4 / WebM) أو اختر ملفاً") },
                     singleLine = true,
+                    shape = RoundedCornerShape(8.dp),
+                    colors = xTextFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -503,6 +523,8 @@ fun VideoUploadDialog(
                     onValueChange = { title = it },
                     label = { Text("عنوان الفيديو") },
                     singleLine = true,
+                    shape = RoundedCornerShape(8.dp),
+                    colors = xTextFieldColors(),
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("upload_title_input")
@@ -512,6 +534,8 @@ fun VideoUploadDialog(
                     value = description,
                     onValueChange = { description = it },
                     label = { Text("وصف موجز ونافع") },
+                    shape = RoundedCornerShape(8.dp),
+                    colors = xTextFieldColors(),
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 72.dp)
@@ -522,6 +546,8 @@ fun VideoUploadDialog(
                     onValueChange = { sourceReference = it },
                     label = { Text("المصدر الشرعي (آية، حديث صحيح، كتاب معتمد)") },
                     singleLine = true,
+                    shape = RoundedCornerShape(8.dp),
+                    colors = xTextFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -529,11 +555,17 @@ fun VideoUploadDialog(
                     FilterChip(
                         selected = formatType == "long",
                         onClick = { formatType = "long"; orientation = "landscape" },
+                        shape = RoundedCornerShape(6.dp),
+                        colors = xFilterChipColors(),
+                        border = xFilterChipBorder(selected = formatType == "long"),
                         label = { Text("فيديو طويل (أفقي)") }
                     )
                     FilterChip(
                         selected = formatType == "short",
                         onClick = { formatType = "short"; orientation = "portrait" },
+                        shape = RoundedCornerShape(6.dp),
+                        colors = xFilterChipColors(),
+                        border = xFilterChipBorder(selected = formatType == "short"),
                         label = { Text("شورتس (عمودي)") }
                     )
                 }
@@ -542,11 +574,17 @@ fun VideoUploadDialog(
                     FilterChip(
                         selected = contentLabel == "verified_source",
                         onClick = { contentLabel = "verified_source" },
+                        shape = RoundedCornerShape(6.dp),
+                        colors = xFilterChipColors(),
+                        border = xFilterChipBorder(selected = contentLabel == "verified_source"),
                         label = { Text("معلومة بمصدر موثق") }
                     )
                     FilterChip(
                         selected = contentLabel == "personal_reflection",
                         onClick = { contentLabel = "personal_reflection" },
+                        shape = RoundedCornerShape(6.dp),
+                        colors = xFilterChipColors(),
+                        border = xFilterChipBorder(selected = contentLabel == "personal_reflection"),
                         label = { Text("تأمل / رأي شخصي") }
                     )
                 }
@@ -560,6 +598,9 @@ fun VideoUploadDialog(
                         FilterChip(
                             selected = category == cat,
                             onClick = { category = cat },
+                            shape = RoundedCornerShape(6.dp),
+                            colors = xFilterChipColors(),
+                            border = xFilterChipBorder(selected = category == cat),
                             label = { Text(cat, maxLines = 1) }
                         )
                     }
@@ -572,6 +613,9 @@ fun VideoUploadDialog(
                         FilterChip(
                             selected = category == cat,
                             onClick = { category = cat },
+                            shape = RoundedCornerShape(6.dp),
+                            colors = xFilterChipColors(),
+                            border = xFilterChipBorder(selected = category == cat),
                             label = { Text(cat, maxLines = 1) }
                         )
                     }
@@ -649,6 +693,9 @@ fun VideoUploadDialog(
                                 offlineSupported
                             )
                         },
+                        shape = XButtonDefaults.shape,
+                        colors = XButtonDefaults.primaryColors(),
+                        border = XButtonDefaults.primaryBorder(),
                         modifier = Modifier.testTag("submit_video_button")
                     ) {
                         Icon(Icons.Rounded.CheckCircle, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -703,12 +750,26 @@ fun ReportAndAppealDialog(
                 if (targetType != "appeal") {
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         listOf("music" to "موسيقى", "copyright" to "حقوق ملكية", "inaccurate_ref" to "تصحيح مصدر").forEach { (k, label) ->
-                            FilterChip(selected = kind == k, onClick = { kind = k }, label = { Text(label) })
+                            FilterChip(
+                                selected = kind == k,
+                                onClick = { kind = k },
+                                shape = RoundedCornerShape(6.dp),
+                                colors = xFilterChipColors(),
+                                border = xFilterChipBorder(selected = kind == k),
+                                label = { Text(label) }
+                            )
                         }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         listOf("inappropriate" to "غير لائق", "policy_violation" to "مخالفة أخرى").forEach { (k, label) ->
-                            FilterChip(selected = kind == k, onClick = { kind = k }, label = { Text(label) })
+                            FilterChip(
+                                selected = kind == k,
+                                onClick = { kind = k },
+                                shape = RoundedCornerShape(6.dp),
+                                colors = xFilterChipColors(),
+                                border = xFilterChipBorder(selected = kind == k),
+                                label = { Text(label) }
+                            )
                         }
                     }
                 }
@@ -717,6 +778,8 @@ fun ReportAndAppealDialog(
                     value = reason,
                     onValueChange = { reason = it },
                     label = { Text("وضّح السبب بإنصاف وموضوعية") },
+                    shape = RoundedCornerShape(8.dp),
+                    colors = xTextFieldColors(),
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 84.dp)
@@ -728,6 +791,8 @@ fun ReportAndAppealDialog(
                     onValueChange = { evidence = it },
                     label = { Text("مرجع علمي أو رابط دليل / ترخيص (اختياري)") },
                     singleLine = true,
+                    shape = RoundedCornerShape(8.dp),
+                    colors = xTextFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -735,6 +800,9 @@ fun ReportAndAppealDialog(
                     TextButton(onClick = onDismiss) { Text("إلغاء") }
                     Button(
                         onClick = { onSubmit(targetType, targetId, targetTitle, kind, reason, evidence) },
+                        shape = XButtonDefaults.shape,
+                        colors = XButtonDefaults.primaryColors(),
+                        border = XButtonDefaults.primaryBorder(),
                         modifier = Modifier.testTag("report_submit_button")
                     ) {
                         Text("إرسال للمراجعة")
@@ -789,7 +857,13 @@ fun CommunityRulesDialog(onDismiss: () -> Unit) {
                     }
                 }
 
-                Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {
+                Button(
+                    onClick = onDismiss,
+                    shape = XButtonDefaults.shape,
+                    colors = XButtonDefaults.primaryColors(),
+                    border = XButtonDefaults.primaryBorder(),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
                     Text("فهمت والتزمت")
                 }
             }

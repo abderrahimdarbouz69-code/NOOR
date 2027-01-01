@@ -73,6 +73,10 @@ import com.example.model.HijriDateInfo
 import com.example.model.PrayerType
 import com.example.ui.components.LiquidGlassCard
 import com.example.ui.components.QiblaCompassCard
+import com.example.ui.components.XButtonDefaults
+import com.example.ui.components.xFilterChipBorder
+import com.example.ui.components.xFilterChipColors
+import com.example.ui.components.xTextFieldColors
 import com.example.ui.theme.AmiriFontFamily
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
@@ -144,12 +148,18 @@ fun PrayerCalendarScreen(
                     FilterChip(
                         selected = selectedTab == 0,
                         onClick = { selectedTab = 0 },
+                        shape = RoundedCornerShape(6.dp),
+                        colors = xFilterChipColors(),
+                        border = xFilterChipBorder(selected = selectedTab == 0),
                         label = { Text("أوقات الصلاة") },
                         modifier = Modifier.testTag("tab_prayer_times")
                     )
                     FilterChip(
                         selected = selectedTab == 1,
                         onClick = { selectedTab = 1 },
+                        shape = RoundedCornerShape(6.dp),
+                        colors = xFilterChipColors(),
+                        border = xFilterChipBorder(selected = selectedTab == 1),
                         label = { Text("التقويم الهجري") },
                         modifier = Modifier.testTag("tab_hijri_calendar")
                     )
@@ -310,7 +320,9 @@ fun PrayerCalendarScreen(
                                         locationPermissionLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
                                     }
                                 },
-                                shape = RoundedCornerShape(14.dp),
+                                shape = XButtonDefaults.shape,
+                                colors = XButtonDefaults.primaryColors(),
+                                border = XButtonDefaults.primaryBorder(),
                                 modifier = Modifier
                                     .weight(1f)
                                     .testTag("detect_gps_location_button")
@@ -326,7 +338,9 @@ fun PrayerCalendarScreen(
                                         onResetAutoLocation()
                                         locationStatus = "تمت العودة للضبط التلقائي حسب المنطقة الزمنية."
                                     },
-                                    shape = RoundedCornerShape(14.dp),
+                                    shape = XButtonDefaults.shape,
+                                    colors = XButtonDefaults.secondaryColors(),
+                                    border = XButtonDefaults.secondaryBorder(),
                                     modifier = Modifier.testTag("reset_auto_timezone_button")
                                 ) {
                                     Text("تلقائي")
@@ -354,6 +368,9 @@ fun PrayerCalendarScreen(
                                     onClick = {
                                         onUpdateLocation(city.arabicName, city.latitude, city.longitude)
                                     },
+                                    shape = RoundedCornerShape(6.dp),
+                                    colors = xFilterChipColors(),
+                                    border = xFilterChipBorder(selected = prayerSchedule.cityName == city.arabicName),
                                     label = { Text(city.arabicName) }
                                 )
                             }
@@ -387,6 +404,9 @@ fun PrayerCalendarScreen(
                                 FilterChip(
                                     selected = adhanPrefs.calcMethod == method,
                                     onClick = { onUpdateAdhanPrefs(adhanPrefs.copy(calcMethod = method)) },
+                                    shape = RoundedCornerShape(6.dp),
+                                    colors = xFilterChipColors(),
+                                    border = xFilterChipBorder(selected = adhanPrefs.calcMethod == method),
                                     label = { Text(method.arabicName) }
                                 )
                             }
@@ -409,6 +429,8 @@ fun PrayerCalendarScreen(
                                 onValueChange = { onUpdateAdhanPrefs(adhanPrefs.copy(mosqueName = it)) },
                                 label = { Text("اسم المسجد المحلي") },
                                 singleLine = true,
+                                shape = RoundedCornerShape(8.dp),
+                                colors = xTextFieldColors(),
                                 modifier = Modifier.fillMaxWidth()
                             )
                         }
@@ -604,28 +626,28 @@ fun PrayerCalendarScreen(
                                 ) {
                                     weekRow.forEach { day ->
                                         val bgColor = when {
+                                            day.isToday -> MaterialTheme.colorScheme.surfaceVariant
+                                            else -> androidx.compose.ui.graphics.Color.Transparent
+                                        }
+                                        val borderColor = when {
                                             day.isToday -> MaterialTheme.colorScheme.primary
-                                            day.isWhiteDay -> MaterialTheme.colorScheme.secondaryContainer
-                                            else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
+                                            day.isWhiteDay -> MaterialTheme.colorScheme.secondary
+                                            else -> MaterialTheme.colorScheme.outline
                                         }
                                         val textColor = when {
-                                            day.isToday -> MaterialTheme.colorScheme.onPrimary
-                                            day.isWhiteDay -> MaterialTheme.colorScheme.onSecondaryContainer
+                                            day.isToday -> MaterialTheme.colorScheme.primary
+                                            day.isWhiteDay -> MaterialTheme.colorScheme.onSurface
                                             else -> MaterialTheme.colorScheme.onSurface
                                         }
                                         Column(
                                             modifier = Modifier
                                                 .weight(1f)
-                                                .clip(RoundedCornerShape(12.dp))
+                                                .clip(RoundedCornerShape(8.dp))
                                                 .background(bgColor)
-                                                .then(
-                                                    if (day.isToday) {
-                                                        Modifier.border(
-                                                            2.dp,
-                                                            MaterialTheme.colorScheme.secondary,
-                                                            RoundedCornerShape(12.dp)
-                                                        )
-                                                    } else Modifier
+                                                .border(
+                                                    width = 1.dp,
+                                                    color = borderColor,
+                                                    shape = RoundedCornerShape(8.dp)
                                                 )
                                                 .padding(vertical = 8.dp),
                                             horizontalAlignment = Alignment.CenterHorizontally
@@ -639,7 +661,7 @@ fun PrayerCalendarScreen(
                                             Text(
                                                 text = "${day.gregorianDay}/${day.gregorianMonth}",
                                                 style = MaterialTheme.typography.labelSmall,
-                                                color = textColor.copy(alpha = 0.78f),
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 textAlign = TextAlign.Center
                                             )
                                         }
@@ -655,8 +677,8 @@ fun PrayerCalendarScreen(
                                 horizontalArrangement = Arrangement.spacedBy(16.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                LegendDot(MaterialTheme.colorScheme.primary, "اليوم")
-                                LegendDot(MaterialTheme.colorScheme.secondaryContainer, "الأيام البيض (١٣-١٤-١٥)")
+                                LegendDot(MaterialTheme.colorScheme.primary, "اليوم", filled = true)
+                                LegendDot(MaterialTheme.colorScheme.secondary, "الأيام البيض (١٣-١٤-١٥)", filled = false)
                             }
                         }
                     }
@@ -667,7 +689,7 @@ fun PrayerCalendarScreen(
 }
 
 @Composable
-private fun LegendDot(color: androidx.compose.ui.graphics.Color, label: String) {
+private fun LegendDot(color: androidx.compose.ui.graphics.Color, label: String, filled: Boolean = false) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -675,8 +697,9 @@ private fun LegendDot(color: androidx.compose.ui.graphics.Color, label: String) 
         Box(
             modifier = Modifier
                 .size(12.dp)
-                .clip(CircleShape)
-                .background(color)
+                .clip(RoundedCornerShape(3.dp))
+                .background(if (filled) color else androidx.compose.ui.graphics.Color.Transparent)
+                .border(1.dp, color, RoundedCornerShape(3.dp))
         )
         Text(
             text = label,

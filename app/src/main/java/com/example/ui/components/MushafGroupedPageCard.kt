@@ -183,7 +183,8 @@ fun MushafGroupedPageCard(
 
             HorizontalDivider(
                 modifier = Modifier.padding(vertical = 10.dp),
-                color = palette.gold.copy(alpha = 0.22f)
+                thickness = 1.dp,
+                color = palette.divider
             )
 
             // Render continuous flowing segments; inline Tafsir drops immediately under its exact verse!

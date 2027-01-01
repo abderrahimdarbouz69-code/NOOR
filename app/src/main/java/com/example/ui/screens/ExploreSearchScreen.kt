@@ -84,6 +84,9 @@ import com.example.ui.components.LiquidGlassCard
 import com.example.ui.components.PublicProfileAvatar
 import com.example.ui.components.PublicProfilePreviewSheet
 import com.example.ui.components.VerifiedIslamicBadge
+import com.example.ui.components.xFilterChipBorder
+import com.example.ui.components.xFilterChipColors
+import com.example.ui.components.xTextFieldColors
 import com.example.ui.theme.AmiriFontFamily
 
 private val SUGGESTED_SEARCH_TERMS = listOf(
@@ -259,19 +262,14 @@ fun ExploreSearchScreen(
                         shape = RoundedCornerShape(8.dp),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                         keyboardActions = KeyboardActions(onSearch = { submitQuery(query) }),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedContainerColor = MaterialTheme.colorScheme.background,
-                            unfocusedContainerColor = MaterialTheme.colorScheme.background,
-                            focusedBorderColor = MaterialTheme.colorScheme.primary,
-                            unfocusedBorderColor = MaterialTheme.colorScheme.outline
-                        ),
+                        colors = xTextFieldColors(),
                         modifier = Modifier
                             .weight(1f)
                             .testTag("global_search_input")
                     )
                 }
 
-                // YouTube-style Category Filter Pills
+                // Classic X Category Filter Tabs
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -282,24 +280,36 @@ fun ExploreSearchScreen(
                     FilterChip(
                         selected = activeFilter == 0,
                         onClick = { activeFilter = 0 },
+                        shape = RoundedCornerShape(6.dp),
+                        colors = xFilterChipColors(),
+                        border = xFilterChipBorder(selected = activeFilter == 0),
                         label = { Text("الكل") },
                         modifier = Modifier.testTag("search_tab_all")
                     )
                     FilterChip(
                         selected = activeFilter == 1,
                         onClick = { activeFilter = 1 },
+                        shape = RoundedCornerShape(6.dp),
+                        colors = xFilterChipColors(),
+                        border = xFilterChipBorder(selected = activeFilter == 1),
                         label = { Text("الأشخاص (${matchedFriends.size})") },
                         modifier = Modifier.testTag("search_tab_friends")
                     )
                     FilterChip(
                         selected = activeFilter == 2,
                         onClick = { activeFilter = 2 },
+                        shape = RoundedCornerShape(6.dp),
+                        colors = xFilterChipColors(),
+                        border = xFilterChipBorder(selected = activeFilter == 2),
                         label = { Text("الفيديوهات (${matchedVideos.size})") },
                         modifier = Modifier.testTag("search_tab_videos")
                     )
                     FilterChip(
                         selected = activeFilter == 3,
                         onClick = { activeFilter = 3 },
+                        shape = RoundedCornerShape(6.dp),
+                        colors = xFilterChipColors(),
+                        border = xFilterChipBorder(selected = activeFilter == 3),
                         label = { Text("المنشورات (${matchedPosts.size})") },
                         modifier = Modifier.testTag("search_tab_posts")
                     )
@@ -336,7 +346,7 @@ fun ExploreSearchScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
+                                .clip(RoundedCornerShape(8.dp))
                                 .clickable { submitQuery(term) }
                                 .padding(horizontal = 6.dp, vertical = 6.dp),
                             verticalAlignment = Alignment.CenterVertically,
@@ -371,6 +381,9 @@ fun ExploreSearchScreen(
                                 FilterChip(
                                     selected = false,
                                     onClick = { submitQuery(term) },
+                                    shape = RoundedCornerShape(6.dp),
+                                    colors = xFilterChipColors(),
+                                    border = xFilterChipBorder(selected = false),
                                     label = { Text(term) }
                                 )
                             }
@@ -634,6 +647,9 @@ private fun CompactFriendChipCard(
                 FilterChip(
                     selected = isSubscribed,
                     onClick = onToggleSubscribe,
+                    shape = RoundedCornerShape(6.dp),
+                    colors = xFilterChipColors(),
+                    border = xFilterChipBorder(selected = isSubscribed),
                     label = { Text(if (isSubscribed) "متابَع" else "متابعة", style = MaterialTheme.typography.labelSmall) }
                 )
             }
@@ -853,7 +869,7 @@ private fun SearchPostResultCard(
         if (post.hashtags.isNotEmpty()) {
             Text(post.hashtags.joinToString(" "), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 4.dp))
         }
-        HorizontalDivider(modifier = Modifier.padding(vertical = 6.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+        HorizontalDivider(modifier = Modifier.padding(vertical = 6.dp), thickness = 1.dp, color = MaterialTheme.colorScheme.outline)
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onToggleLike) {

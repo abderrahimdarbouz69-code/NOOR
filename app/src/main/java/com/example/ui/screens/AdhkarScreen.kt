@@ -231,7 +231,7 @@ fun AdhkarScreen(
 
                         Surface(
                             shape = RoundedCornerShape(8.dp),
-                            color = com.example.ui.theme.XSubtleSurface,
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
                             border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                             modifier = Modifier.fillMaxWidth()
                         ) {

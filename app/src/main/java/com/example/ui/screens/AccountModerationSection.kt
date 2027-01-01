@@ -80,7 +80,12 @@ fun CreatorStudioAnalyticsSection(
                     fontWeight = FontWeight.Bold
                 )
             }
-            OutlinedButton(onClick = onOpenCommunityUpload) {
+            OutlinedButton(
+                onClick = onOpenCommunityUpload,
+                shape = XButtonDefaults.shape,
+                colors = XButtonDefaults.secondaryColors(),
+                border = XButtonDefaults.secondaryBorder()
+            ) {
                 Text("نشر جديد")
             }
         }
@@ -297,6 +302,9 @@ fun ModerationAndAppealsSection(
             }
             OutlinedButton(
                 onClick = onOpenAppealDialog,
+                shape = XButtonDefaults.shape,
+                colors = XButtonDefaults.secondaryColors(),
+                border = XButtonDefaults.secondaryBorder(),
                 modifier = Modifier.testTag("open_appeal_button")
             ) {
                 Text("تقديم استئناف")

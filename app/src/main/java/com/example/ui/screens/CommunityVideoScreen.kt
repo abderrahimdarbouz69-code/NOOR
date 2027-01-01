@@ -247,12 +247,18 @@ fun CommunityVideoScreen(
                 FilterChip(
                     selected = activeTab == 0,
                     onClick = { activeTab = 0 },
+                    shape = RoundedCornerShape(6.dp),
+                    colors = com.example.ui.components.xFilterChipColors(),
+                    border = com.example.ui.components.xFilterChipBorder(selected = activeTab == 0),
                     label = { Text("المرئيات والشورتس") },
                     modifier = Modifier.weight(1f).testTag("community_tab_videos")
                 )
                 FilterChip(
                     selected = activeTab == 1,
                     onClick = { activeTab = 1 },
+                    shape = RoundedCornerShape(6.dp),
+                    colors = com.example.ui.components.xFilterChipColors(),
+                    border = com.example.ui.components.xFilterChipBorder(selected = activeTab == 1),
                     label = { Text("المنشورات والاستطلاعات") },
                     modifier = Modifier.weight(1f).testTag("community_tab_posts")
                 )
@@ -288,18 +294,27 @@ fun CommunityVideoScreen(
                 FilterChip(
                     selected = formatFilter == "all",
                     onClick = { formatFilter = "all" },
+                    shape = RoundedCornerShape(6.dp),
+                    colors = com.example.ui.components.xFilterChipColors(),
+                    border = com.example.ui.components.xFilterChipBorder(selected = formatFilter == "all"),
                     label = { Text("الكل") },
                     modifier = Modifier.testTag("filter_videos_all")
                 )
                 FilterChip(
                     selected = formatFilter == "long",
                     onClick = { formatFilter = "long" },
+                    shape = RoundedCornerShape(6.dp),
+                    colors = com.example.ui.components.xFilterChipColors(),
+                    border = com.example.ui.components.xFilterChipBorder(selected = formatFilter == "long"),
                     label = { Text("فيديوهات طويلة") },
                     modifier = Modifier.testTag("filter_videos_long")
                 )
                 FilterChip(
                     selected = formatFilter == "short",
                     onClick = { formatFilter = "short" },
+                    shape = RoundedCornerShape(6.dp),
+                    colors = com.example.ui.components.xFilterChipColors(),
+                    border = com.example.ui.components.xFilterChipBorder(selected = formatFilter == "short"),
                     label = { Text("شورتس إسلامية") },
                     modifier = Modifier.testTag("filter_videos_short")
                 )
@@ -318,6 +333,9 @@ fun CommunityVideoScreen(
                     FilterChip(
                         selected = selectedCategory == category,
                         onClick = { selectedCategory = category },
+                        shape = RoundedCornerShape(6.dp),
+                        colors = com.example.ui.components.xFilterChipColors(),
+                        border = com.example.ui.components.xFilterChipBorder(selected = selectedCategory == category),
                         label = { Text(category) }
                     )
                 }
@@ -559,8 +577,9 @@ private fun VideoFeedCard(
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Surface(
-                    shape = RoundedCornerShape(50),
-                    color = MaterialTheme.colorScheme.background.copy(alpha = 0.78f)
+                    shape = RoundedCornerShape(6.dp),
+                    color = MaterialTheme.colorScheme.background,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
                 ) {
                     Text(
                         text = if (isShort) "شورتس • ${video.resolutionHeight}p" else "${video.resolutionHeight}p • ${video.mimeType.substringAfter('/').uppercase()}",
@@ -571,8 +590,9 @@ private fun VideoFeedCard(
                 }
                 if (video.offlineSupported) {
                     Surface(
-                        shape = RoundedCornerShape(50),
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)
+                        shape = RoundedCornerShape(6.dp),
+                        color = MaterialTheme.colorScheme.background,
+                        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary)
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -612,6 +632,9 @@ private fun VideoFeedCard(
                 FilterChip(
                     selected = isSubscribed,
                     onClick = onToggleSubscribe,
+                    shape = RoundedCornerShape(6.dp),
+                    colors = com.example.ui.components.xFilterChipColors(),
+                    border = com.example.ui.components.xFilterChipBorder(selected = isSubscribed),
                     leadingIcon = {
                         Icon(Icons.Rounded.Subscriptions, contentDescription = null, modifier = Modifier.size(14.dp))
                     },

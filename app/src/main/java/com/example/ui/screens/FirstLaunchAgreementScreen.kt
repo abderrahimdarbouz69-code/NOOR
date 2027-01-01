@@ -42,6 +42,8 @@ import com.example.data.local.AppLanguage
 import com.example.data.local.NourPreferencesStore
 import com.example.domain.NourStrings
 import com.example.ui.components.LiquidGlassCard
+import com.example.ui.components.xFilterChipBorder
+import com.example.ui.components.xFilterChipColors
 import com.example.ui.theme.AmiriFontFamily
 
 @Composable
@@ -96,6 +98,9 @@ fun FirstLaunchAgreementScreen(
                     FilterChip(
                         selected = selectedLanguage == lang,
                         onClick = { onSelectLanguage(lang) },
+                        shape = RoundedCornerShape(6.dp),
+                        colors = xFilterChipColors(),
+                        border = xFilterChipBorder(selected = selectedLanguage == lang),
                         label = { Text(lang.nativeLabel) },
                         modifier = Modifier.testTag("agreement_lang_${lang.code}")
                     )

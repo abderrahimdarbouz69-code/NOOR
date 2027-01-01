@@ -89,6 +89,9 @@ fun QuranReadingRoomsPanel(
                     }
                     Button(
                         onClick = { showCreateDialog = true },
+                        shape = XButtonDefaults.shape,
+                        colors = XButtonDefaults.primaryColors(),
+                        border = XButtonDefaults.primaryBorder(),
                         modifier = Modifier.testTag("create_room_button")
                     ) {
                         Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -179,12 +182,20 @@ fun QuranReadingRoomsPanel(
                                     if (room.roomStatus == "active") {
                                         Button(
                                             onClick = { onJoinRoom(room) },
+                                            shape = XButtonDefaults.shape,
+                                            colors = XButtonDefaults.primaryColors(),
+                                            border = XButtonDefaults.primaryBorder(),
                                             modifier = Modifier.testTag("join_room_${room.id}")
                                         ) {
                                             Text("انضم واقرأ")
                                         }
                                         if (room.hostId == currentUserId) {
-                                            OutlinedButton(onClick = { onCompleteRoom(room.id) }) {
+                                            OutlinedButton(
+                                                onClick = { onCompleteRoom(room.id) },
+                                                shape = XButtonDefaults.shape,
+                                                colors = XButtonDefaults.secondaryColors(),
+                                                border = XButtonDefaults.secondaryBorder()
+                                            ) {
                                                 Icon(Icons.Rounded.CheckCircle, contentDescription = "إنهاء", modifier = Modifier.size(16.dp))
                                             }
                                         }
@@ -207,9 +218,9 @@ fun QuranReadingRoomsPanel(
 
         AlertDialog(
             onDismissRequest = { showCreateDialog = false },
-            containerColor = com.example.ui.theme.XBlack,
-            titleContentColor = com.example.ui.theme.XWhite,
-            textContentColor = com.example.ui.theme.XWhite,
+            containerColor = MaterialTheme.colorScheme.surface,
+            titleContentColor = MaterialTheme.colorScheme.onSurface,
+            textContentColor = MaterialTheme.colorScheme.onSurface,
             shape = RoundedCornerShape(8.dp),
             title = { Text("إنشاء غرفة قراءة قرآن") },
             text = {

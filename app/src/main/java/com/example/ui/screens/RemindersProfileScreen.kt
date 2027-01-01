@@ -65,6 +65,9 @@ import com.example.notifications.AdhanAudioPlayer
 import com.example.notifications.NourReminderScheduler
 import com.example.ui.auth.signOut
 import com.example.ui.components.LiquidGlassCard
+import com.example.ui.components.XButtonDefaults
+import com.example.ui.components.xFilterChipBorder
+import com.example.ui.components.xFilterChipColors
 import com.example.ui.theme.AmiriFontFamily
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
@@ -178,6 +181,9 @@ fun RemindersProfileScreen(
                                 workingAdhan = workingAdhan.copy(fajrPreAlarmMinutesBefore = mins)
                                 onSaveAdhanPreferences(workingAdhan)
                             },
+                            shape = RoundedCornerShape(6.dp),
+                            colors = xFilterChipColors(),
+                            border = xFilterChipBorder(selected = workingAdhan.fajrPreAlarmMinutesBefore == mins),
                             label = { Text("$mins د") }
                         )
                     }
@@ -246,6 +252,9 @@ fun RemindersProfileScreen(
                 Spacer(modifier = Modifier.height(8.dp))
                 OutlinedButton(
                     onClick = { mp3PickerLauncher.launch(arrayOf("audio/mpeg", "audio/*")) },
+                    shape = XButtonDefaults.shape,
+                    colors = XButtonDefaults.secondaryColors(),
+                    border = XButtonDefaults.secondaryBorder(),
                     modifier = Modifier.fillMaxWidth().testTag("pick_adhan_mp3_button")
                 ) {
                     Icon(Icons.Rounded.AudioFile, contentDescription = null)
@@ -390,25 +399,35 @@ fun RemindersProfileScreen(
                 Spacer(modifier = Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !health.exactAlarmsAllowed) {
-                        OutlinedButton(onClick = {
+                        OutlinedButton(
+                            onClick = {
+                                runCatching {
+                                    context.startActivity(
+                                        Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
+                                            data = Uri.parse("package:${context.packageName}")
+                                        }
+                                    )
+                                }
+                            },
+                            shape = XButtonDefaults.shape,
+                            colors = XButtonDefaults.secondaryColors(),
+                            border = XButtonDefaults.secondaryBorder()
+                        ) { Text("السماح بالمنبه الدقيق") }
+                    }
+                    OutlinedButton(
+                        onClick = {
                             runCatching {
                                 context.startActivity(
-                                    Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
+                                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
                                         data = Uri.parse("package:${context.packageName}")
                                     }
                                 )
                             }
-                        }) { Text("السماح بالمنبه الدقيق") }
-                    }
-                    OutlinedButton(onClick = {
-                        runCatching {
-                            context.startActivity(
-                                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                                    data = Uri.parse("package:${context.packageName}")
-                                }
-                            )
-                        }
-                    }) { Text("إعدادات التطبيق") }
+                        },
+                        shape = XButtonDefaults.shape,
+                        colors = XButtonDefaults.secondaryColors(),
+                        border = XButtonDefaults.secondaryBorder()
+                    ) { Text("إعدادات التطبيق") }
                 }
             }
         }
@@ -430,12 +449,28 @@ fun RemindersProfileScreen(
                 Text("التفسير المعتمد المفضّل:", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TafsirScholar.entries.take(2).forEach { scholar ->
-                        FilterChip(selected = selectedScholar == scholar, onClick = { onSelectScholar(scholar) }, label = { Text(scholar.arabicName) }, modifier = Modifier.weight(1f))
+                        FilterChip(
+                            selected = selectedScholar == scholar,
+                            onClick = { onSelectScholar(scholar) },
+                            shape = RoundedCornerShape(6.dp),
+                            colors = xFilterChipColors(),
+                            border = xFilterChipBorder(selected = selectedScholar == scholar),
+                            label = { Text(scholar.arabicName) },
+                            modifier = Modifier.weight(1f)
+                        )
                     }
                 }
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TafsirScholar.entries.drop(2).forEach { scholar ->
-                        FilterChip(selected = selectedScholar == scholar, onClick = { onSelectScholar(scholar) }, label = { Text(scholar.arabicName) }, modifier = Modifier.weight(1f))
+                        FilterChip(
+                            selected = selectedScholar == scholar,
+                            onClick = { onSelectScholar(scholar) },
+                            shape = RoundedCornerShape(6.dp),
+                            colors = xFilterChipColors(),
+                            border = xFilterChipBorder(selected = selectedScholar == scholar),
+                            label = { Text(scholar.arabicName) },
+                            modifier = Modifier.weight(1f)
+                        )
                     }
                 }
 
@@ -447,7 +482,9 @@ fun RemindersProfileScreen(
                 Spacer(modifier = Modifier.height(10.dp))
                 OutlinedButton(
                     onClick = { signOut(credentialManager = credentialManager, scope = scope) },
-                    shape = RoundedCornerShape(14.dp),
+                    shape = XButtonDefaults.shape,
+                    colors = XButtonDefaults.secondaryColors(),
+                    border = XButtonDefaults.secondaryBorder(),
                     modifier = Modifier.fillMaxWidth().height(48.dp)
                 ) {
                     Icon(Icons.AutoMirrored.Rounded.Logout, contentDescription = null)

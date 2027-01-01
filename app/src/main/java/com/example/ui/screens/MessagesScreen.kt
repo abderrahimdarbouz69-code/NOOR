@@ -61,6 +61,9 @@ import androidx.core.content.ContextCompat
 import com.example.model.NoorMessage
 import com.example.model.UiState
 import com.example.ui.components.LiquidGlassCard
+import com.example.ui.components.xFilterChipBorder
+import com.example.ui.components.xFilterChipColors
+import com.example.ui.components.xTextFieldColors
 import com.example.ui.theme.AmiriFontFamily
 import java.io.File
 
@@ -184,11 +187,17 @@ fun MessagesScreen(
                 FilterChip(
                     selected = messageType == "direct",
                     onClick = { messageType = "direct" },
+                    shape = RoundedCornerShape(6.dp),
+                    colors = xFilterChipColors(),
+                    border = xFilterChipBorder(selected = messageType == "direct"),
                     label = { Text("رسالة خاصة") }
                 )
                 FilterChip(
                     selected = messageType == "community_note",
                     onClick = { messageType = "community_note" },
+                    shape = RoundedCornerShape(6.dp),
+                    colors = xFilterChipColors(),
+                    border = xFilterChipBorder(selected = messageType == "community_note"),
                     label = { Text("تذكرة شخصية") }
                 )
             }
@@ -208,6 +217,8 @@ fun MessagesScreen(
                     onValueChange = { recipientInput = it },
                     label = { Text("معرّف المستلم (فارغ = حفظ في صندوقك)") },
                     singleLine = true,
+                    shape = RoundedCornerShape(8.dp),
+                    colors = xTextFieldColors(),
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("message_recipient_input")
@@ -271,6 +282,8 @@ fun MessagesScreen(
                     value = bodyInput,
                     onValueChange = { bodyInput = it },
                     placeholder = { Text("اكتب رسالة طيبة...") },
+                    shape = RoundedCornerShape(8.dp),
+                    colors = xTextFieldColors(),
                     modifier = Modifier
                         .weight(1f)
                         .testTag("message_body_input")
@@ -471,6 +484,9 @@ fun MessagesScreen(
                                                 mp.start()
                                             }
                                         },
+                                        shape = RoundedCornerShape(6.dp),
+                                        colors = xFilterChipColors(),
+                                        border = xFilterChipBorder(selected = false),
                                         leadingIcon = { Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp)) },
                                         label = { Text("تشغيل الملاحظة الصوتية المحلية") }
                                     )

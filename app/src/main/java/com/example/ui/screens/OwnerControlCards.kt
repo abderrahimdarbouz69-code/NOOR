@@ -136,7 +136,8 @@ internal fun OwnerUserCard(
                     if (isSelfOwner) {
                         Surface(
                             shape = RoundedCornerShape(6.dp),
-                            color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.2f)
+                            color = Color.Transparent,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary)
                         ) {
                             Text(
                                 text = "المالك",
@@ -148,12 +149,9 @@ internal fun OwnerUserCard(
                     }
                 }
                 Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = if (isBanned) {
-                        MaterialTheme.colorScheme.errorContainer
-                    } else {
-                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
-                    }
+                    shape = RoundedCornerShape(6.dp),
+                    color = Color.Transparent,
+                    border = BorderStroke(1.dp, if (isBanned) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outline)
                 ) {
                     Text(
                         text = if (isBanned) "محظور" else "نشط",
@@ -188,6 +186,9 @@ internal fun OwnerUserCard(
             ) {
                 OutlinedButton(
                     onClick = { onToggleVerified(!user.verifiedBadge) },
+                    shape = com.example.ui.components.XButtonDefaults.shape,
+                    colors = com.example.ui.components.XButtonDefaults.secondaryColors(),
+                    border = com.example.ui.components.XButtonDefaults.secondaryBorder(),
                     modifier = Modifier.weight(1f)
                 ) {
                     Icon(Icons.Rounded.Verified, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -243,9 +244,9 @@ internal fun OwnerUserCard(
     if (showBanDialog) {
         AlertDialog(
             onDismissRequest = { showBanDialog = false },
-            containerColor = com.example.ui.theme.XBlack,
-            titleContentColor = com.example.ui.theme.XWhite,
-            textContentColor = com.example.ui.theme.XWhite,
+            containerColor = MaterialTheme.colorScheme.surface,
+            titleContentColor = MaterialTheme.colorScheme.onSurface,
+            textContentColor = MaterialTheme.colorScheme.onSurface,
             shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
             title = { Text("حظر حساب ${user.displayName}") },
             text = {
@@ -287,9 +288,9 @@ internal fun OwnerUserCard(
     if (showDeleteDialog) {
         AlertDialog(
             onDismissRequest = { showDeleteDialog = false },
-            containerColor = com.example.ui.theme.XBlack,
-            titleContentColor = com.example.ui.theme.XWhite,
-            textContentColor = com.example.ui.theme.XWhite,
+            containerColor = MaterialTheme.colorScheme.surface,
+            titleContentColor = MaterialTheme.colorScheme.onSurface,
+            textContentColor = MaterialTheme.colorScheme.onSurface,
             shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
             title = { Text("حذف بيانات حساب ${user.displayName}؟") },
             text = {
@@ -358,10 +359,16 @@ internal fun OwnerPostModerationCard(
             ) {
                 OutlinedButton(
                     onClick = { onModerate("approved", post.pinned) },
+                    shape = com.example.ui.components.XButtonDefaults.shape,
+                    colors = com.example.ui.components.XButtonDefaults.secondaryColors(),
+                    border = com.example.ui.components.XButtonDefaults.secondaryBorder(),
                     modifier = Modifier.weight(1f)
                 ) { Text("اعتماد", maxLines = 1) }
                 OutlinedButton(
                     onClick = { onModerate(post.moderationStatus, !post.pinned) },
+                    shape = com.example.ui.components.XButtonDefaults.shape,
+                    colors = com.example.ui.components.XButtonDefaults.secondaryColors(),
+                    border = com.example.ui.components.XButtonDefaults.secondaryBorder(),
                     modifier = Modifier.weight(1f)
                 ) {
                     Icon(Icons.Rounded.PushPin, contentDescription = null, modifier = Modifier.size(14.dp))
@@ -370,13 +377,18 @@ internal fun OwnerPostModerationCard(
                 }
                 OutlinedButton(
                     onClick = { onModerate("removed", false) },
+                    shape = com.example.ui.components.XButtonDefaults.shape,
+                    colors = com.example.ui.components.XButtonDefaults.secondaryColors(),
+                    border = com.example.ui.components.XButtonDefaults.secondaryBorder(),
                     modifier = Modifier.weight(1f)
                 ) { Text("إخفاء", maxLines = 1) }
                 OutlinedButton(
                     onClick = onDelete,
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                    shape = com.example.ui.components.XButtonDefaults.shape,
+                    colors = com.example.ui.components.XButtonDefaults.secondaryColors(),
+                    border = com.example.ui.components.XButtonDefaults.secondaryBorder()
                 ) {
-                    Icon(Icons.Rounded.Delete, contentDescription = "حذف المنشور", modifier = Modifier.size(16.dp))
+                    Icon(Icons.Rounded.Delete, contentDescription = "حذف المنشور", tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(16.dp))
                 }
             }
         }
@@ -420,17 +432,25 @@ internal fun OwnerVideoModerationCard(
             ) {
                 OutlinedButton(
                     onClick = { onModerate("approved", "تمت المراجعة والاعتماد من المالك", true) },
+                    shape = com.example.ui.components.XButtonDefaults.shape,
+                    colors = com.example.ui.components.XButtonDefaults.secondaryColors(),
+                    border = com.example.ui.components.XButtonDefaults.secondaryBorder(),
                     modifier = Modifier.weight(1f)
                 ) { Text("اعتماد وتوثيق", maxLines = 1) }
                 OutlinedButton(
                     onClick = { onModerate("removed", "أُزيل لمخالفة ضوابط المحتوى", false) },
+                    shape = com.example.ui.components.XButtonDefaults.shape,
+                    colors = com.example.ui.components.XButtonDefaults.secondaryColors(),
+                    border = com.example.ui.components.XButtonDefaults.secondaryBorder(),
                     modifier = Modifier.weight(1f)
                 ) { Text("إزالة", maxLines = 1) }
                 OutlinedButton(
                     onClick = onDelete,
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                    shape = com.example.ui.components.XButtonDefaults.shape,
+                    colors = com.example.ui.components.XButtonDefaults.secondaryColors(),
+                    border = com.example.ui.components.XButtonDefaults.secondaryBorder()
                 ) {
-                    Icon(Icons.Rounded.Delete, contentDescription = "حذف المرئي", modifier = Modifier.size(16.dp))
+                    Icon(Icons.Rounded.Delete, contentDescription = "حذف المرئي", tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(16.dp))
                 }
             }
         }
@@ -588,13 +608,21 @@ internal fun OwnerRoomCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 if (room.roomStatus == "active") {
-                    OutlinedButton(onClick = onComplete, modifier = Modifier.weight(1f)) {
+                    OutlinedButton(
+                        onClick = onComplete,
+                        shape = com.example.ui.components.XButtonDefaults.shape,
+                        colors = com.example.ui.components.XButtonDefaults.secondaryColors(),
+                        border = com.example.ui.components.XButtonDefaults.secondaryBorder(),
+                        modifier = Modifier.weight(1f)
+                    ) {
                         Text("إنهاء الحلقة", maxLines = 1)
                     }
                 }
                 OutlinedButton(
                     onClick = onDelete,
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                    shape = com.example.ui.components.XButtonDefaults.shape,
+                    colors = com.example.ui.components.XButtonDefaults.secondaryColors(),
+                    border = com.example.ui.components.XButtonDefaults.secondaryBorder(),
                     modifier = Modifier.weight(1f)
                 ) {
                     Icon(Icons.Rounded.Delete, contentDescription = null, modifier = Modifier.size(16.dp))

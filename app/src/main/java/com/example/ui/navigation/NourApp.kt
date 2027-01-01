@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccessTime
 import androidx.compose.material.icons.outlined.AccountCircle
@@ -30,10 +31,12 @@ import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.Forum
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.MenuBook
+import androidx.compose.material.icons.rounded.NightsStay
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.PlayCircle
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Surface
@@ -170,6 +173,7 @@ fun AppContent() {
 
     if (!policyAccepted) {
         NourTheme(
+            darkTheme = localSettings.darkModeEnabled,
             language = localSettings.language,
             fontScaleMultiplier = localSettings.fontScale
         ) {
@@ -187,6 +191,7 @@ fun AppContent() {
     val user = currentUser
     if (user == null) {
         NourTheme(
+            darkTheme = localSettings.darkModeEnabled,
             language = localSettings.language,
             fontScaleMultiplier = localSettings.fontScale
         ) {
@@ -339,11 +344,15 @@ private fun NourAuthenticatedShell(
         NourDestination.ACCOUNT
     )
 
+    val activeCosmeticTheme = profile?.cosmeticTheme ?: "emerald_sanctuary"
     NourTheme(
+        darkTheme = localSettings.darkModeEnabled,
+        cosmeticTheme = activeCosmeticTheme,
         language = lang,
         fontScaleMultiplier = localSettings.fontScale
     ) {
         LiquidGlassBackdrop(
+            cosmeticTheme = activeCosmeticTheme,
             modifier = Modifier.fillMaxSize()
         ) {
             if (showPolicyViewer) {
@@ -363,18 +372,48 @@ private fun NourAuthenticatedShell(
 
                 Scaffold(
                     containerColor = Color.Transparent,
-                    snackbarHost = { SnackbarHost(snackbarHostState) },
+                    snackbarHost = {
+                        SnackbarHost(snackbarHostState) { data ->
+                            androidx.compose.material3.Snackbar(
+                                snackbarData = data,
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                contentColor = MaterialTheme.colorScheme.onSurface,
+                                actionColor = MaterialTheme.colorScheme.primary,
+                                shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
+                            )
+                        }
+                    },
                     contentWindowInsets = WindowInsets(0, 0, 0, 0),
                     topBar = {
                         if (!hideTopBar) {
                             Column {
                                 TopAppBar(
                                     title = {
-                                        Text(
-                                            text = if (currentDestination == NourDestination.HOME) NourStrings.appTitle(lang) else currentDestination.label(lang),
-                                            fontFamily = AmiriFontFamily,
-                                            style = MaterialTheme.typography.headlineMedium
-                                        )
+                                        Row(
+                                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                                            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            if (activeCosmeticTheme == "x_classic") {
+                                                Icon(
+                                                    imageVector = Icons.Rounded.NightsStay,
+                                                    contentDescription = "نور الإسلامي",
+                                                    tint = MaterialTheme.colorScheme.primary
+                                                )
+                                            }
+                                            Text(
+                                                text = if (currentDestination == NourDestination.HOME) NourStrings.appTitle(lang) else currentDestination.label(lang),
+                                                fontFamily = AmiriFontFamily,
+                                                style = MaterialTheme.typography.headlineMedium
+                                            )
+                                            if (activeCosmeticTheme == "x_classic" && currentDestination == NourDestination.HOME) {
+                                                Icon(
+                                                    imageVector = Icons.Rounded.Verified,
+                                                    contentDescription = "منصة إسلامية موثقة",
+                                                    tint = MaterialTheme.colorScheme.primary,
+                                                    modifier = Modifier.size(18.dp)
+                                                )
+                                            }
+                                        }
                                     },
                                     actions = {
                                         if (isAdmin) {
@@ -456,11 +495,11 @@ private fun NourAuthenticatedShell(
                                             },
                                             label = { Text(dest.label(lang), maxLines = 1) },
                                             colors = NavigationBarItemDefaults.colors(
-                                                selectedIconColor = XWhite,
-                                                selectedTextColor = XWhite,
-                                                unselectedIconColor = XGraySecondary,
-                                                unselectedTextColor = XGraySecondary,
-                                                indicatorColor = Color.Transparent
+                                                selectedIconColor = if (activeCosmeticTheme == "x_classic") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onPrimaryContainer,
+                                                selectedTextColor = if (activeCosmeticTheme == "x_classic") MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.primary,
+                                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                indicatorColor = if (activeCosmeticTheme == "x_classic") Color.Transparent else MaterialTheme.colorScheme.primaryContainer
                                             ),
                                             modifier = Modifier.testTag("nav_${dest.route}")
                                         )
@@ -494,11 +533,11 @@ private fun NourAuthenticatedShell(
                                             },
                                             label = { Text(dest.label(lang)) },
                                             colors = NavigationRailItemDefaults.colors(
-                                                selectedIconColor = XWhite,
-                                                selectedTextColor = XWhite,
-                                                unselectedIconColor = XGraySecondary,
-                                                unselectedTextColor = XGraySecondary,
-                                                indicatorColor = Color.Transparent
+                                                selectedIconColor = if (activeCosmeticTheme == "x_classic") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onPrimaryContainer,
+                                                selectedTextColor = if (activeCosmeticTheme == "x_classic") MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.primary,
+                                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                indicatorColor = if (activeCosmeticTheme == "x_classic") Color.Transparent else MaterialTheme.colorScheme.primaryContainer
                                             )
                                         )
                                     }
@@ -509,8 +548,8 @@ private fun NourAuthenticatedShell(
                         Column(modifier = Modifier.weight(1f)) {
                             if (profile?.accountStatus == "banned" && currentDestination != NourDestination.OWNER_PANEL) {
                                 Surface(
-                                    color = XBlack,
-                                    border = androidx.compose.foundation.BorderStroke(1.dp, XWhite),
+                                    color = MaterialTheme.colorScheme.errorContainer,
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.error),
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Row(

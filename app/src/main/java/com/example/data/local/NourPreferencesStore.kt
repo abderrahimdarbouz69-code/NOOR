@@ -181,8 +181,8 @@ class NourPreferencesStore(context: Context) {
         refresh()
     }
 
-    fun setDarkMode(@Suppress("UNUSED_PARAMETER") enabled: Boolean) {
-        prefs.edit().putBoolean(KEY_DARK_MODE, true).apply()
+    fun setDarkMode(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_DARK_MODE, enabled).apply()
         refresh()
     }
 
@@ -328,7 +328,7 @@ class NourPreferencesStore(context: Context) {
             acceptedPolicyTimestamp = prefs.getLong(KEY_POLICY_TIMESTAMP, 0L),
             language = AppLanguage.fromCode(prefs.getString(KEY_LANGUAGE, AppLanguage.AR.code)),
             fontScale = prefs.getFloat(KEY_FONT_SCALE, 1.0f).coerceIn(0.85f, 1.35f),
-            darkModeEnabled = true,
+            darkModeEnabled = prefs.getBoolean(KEY_DARK_MODE, true),
             cityName = prefs.getString(KEY_CITY_NAME, "مكة المكرمة") ?: "مكة المكرمة",
             latitude = lat,
             longitude = lng,
@@ -347,7 +347,7 @@ class NourPreferencesStore(context: Context) {
             postDraftText = prefs.getString(KEY_POST_DRAFT, "") ?: "",
             quranFontSizeSp = prefs.getFloat(KEY_QURAN_FONT_SP, 26f).coerceIn(18f, 40f),
             quranLineHeightMult = prefs.getFloat(KEY_QURAN_LINE_MULT, 1.95f).coerceIn(1.4f, 2.5f),
-            quranReaderTheme = QuranReaderTheme.AMOLED_NIGHT,
+            quranReaderTheme = QuranReaderTheme.fromId(prefs.getString(KEY_QURAN_THEME, QuranReaderTheme.DARK_EMERALD.id)),
             quranDisplayMode = QuranDisplayMode.fromId(prefs.getString(KEY_QURAN_DISPLAY_MODE, QuranDisplayMode.GROUPED_MUSHAF.id)),
             recentSearches = prefs.getString(KEY_RECENT_SEARCHES, "")
                 ?.split("\n")
