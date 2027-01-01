@@ -50,6 +50,17 @@ class NourAuditTest {
         assertEquals(604 to 30, library.getPageAndJuz(114, 6))
         assertNull(library.getPageAndJuz(1, 0))
         assertNull(library.getPageAndJuz(1, 999))
+
+        assertEquals(Triple(1, 1, 1), library.getFirstAyahForPage(1))
+        assertEquals(Triple(2, 1, 1), library.getFirstAyahForPage(2))
+        assertEquals(Triple(112, 1, 30), library.getFirstAyahForPage(604))
+        assertNull(library.getFirstAyahForPage(0))
+        assertNull(library.getFirstAyahForPage(605))
+
+        val assetNames = context.assets.list("mushaf_pages")?.toSet().orEmpty()
+        assertEquals(604, assetNames.size)
+        assertTrue(assetNames.contains("page_001.png"))
+        assertTrue(assetNames.contains("page_604.png"))
     }
 
     @Test

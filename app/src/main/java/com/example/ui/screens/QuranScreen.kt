@@ -84,6 +84,7 @@ import com.example.model.UiState
 import com.example.model.UserBookmark
 import com.example.model.WordExplanation
 import com.example.ui.components.MushafGroupedPageCard
+import com.example.ui.components.MushafPagesViewer
 import com.example.ui.components.QuranAudioPlayerBar
 import com.example.ui.components.QuranAyahCard
 import com.example.ui.components.QuranReaderSettingsSheet
@@ -250,13 +251,14 @@ fun QuranScreen(
                         filteredAyahs[verseIdx].ayahNumber
                     }
                 }
+                QuranDisplayMode.MUSHAF_PAGES -> 1
             }
         }
     }
 
     // Automatically persist reading position (debounced so scrolling stays silky-smooth)
     LaunchedEffect(listState, selectedSurah.number, verseSearchQuery, activeAyahs.size, displayMode) {
-        if (activeAyahs.isEmpty() || verseSearchQuery.isNotBlank()) return@LaunchedEffect
+        if (displayMode == QuranDisplayMode.MUSHAF_PAGES || activeAyahs.isEmpty() || verseSearchQuery.isNotBlank()) return@LaunchedEffect
         snapshotFlow { currentVisibleAyahNumber }
             .distinctUntilChanged()
             .debounce(1500L)
@@ -294,6 +296,10 @@ fun QuranScreen(
                         pendingJumpSurahNumber = null
                     }
                 }
+            }
+            QuranDisplayMode.MUSHAF_PAGES -> {
+                pendingJumpAyahNumber = null
+                pendingJumpSurahNumber = null
             }
         }
     }
@@ -674,6 +680,25 @@ fun QuranScreen(
                 return@Column
             }
 
+            if (displayMode == QuranDisplayMode.MUSHAF_PAGES) {
+                val startPage = remember(selectedSurah.number, lastReadSurah, lastReadAyah) {
+                    val anchorAyah = if (selectedSurah.number == lastReadSurah) lastReadAyah else 1
+                    onGetPageAndJuz(selectedSurah.number, anchorAyah)?.first ?: 1
+                }
+                MushafPagesViewer(
+                    initialPage = startPage,
+                    allSurahs = allSurahs,
+                    palette = palette,
+                    displayMode = displayMode,
+                    onChangeDisplayMode = onChangeDisplayMode,
+                    onPageChanged = { _, surahNum, ayahNum ->
+                        onSaveLastReadPosition(surahNum, ayahNum)
+                    },
+                    modifier = Modifier.weight(1f).fillMaxWidth()
+                )
+                return@Column
+            }
+
             // Main Reading Surface: Individual Selectable Ayahs with Inline Tafsir Below Each Verse
             when {
                 activeAyahs.isEmpty() && ayahsState is UiState.Loading -> {
@@ -783,7 +808,9 @@ fun QuranScreen(
 
                                     // Display Mode Switcher (Grouped Mushaf vs Verse-by-Verse) preserving reading position
                                     Row(
-                                        modifier = Modifier.fillMaxWidth(),
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .horizontalScroll(rememberScrollState()),
                                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
@@ -800,17 +827,15 @@ fun QuranScreen(
                                                 },
                                                 label = {
                                                     Text(
-                                                        text = mode.arabicLabel,
+                                                        text = if (mode == QuranDisplayMode.MUSHAF_PAGES) NourStrings.mushafPagesModeLabel(lang) else mode.arabicLabel,
                                                         style = MaterialTheme.typography.labelSmall,
                                                         maxLines = 1
                                                     )
                                                 },
                                                 shape = RoundedCornerShape(6.dp),
                                                 colors = xFilterChipColors(),
-                                                border = xFilterChipBorder(selected = selected),
-                                                modifier = Modifier
-                                                    .weight(1f)
-                                                    .testTag("quran_mode_${mode.id}")
+                                                border = xFilterChipBorder(enabled = true, selected = selected),
+                                                modifier = Modifier.testTag("quran_mode_${mode.id}")
                                             )
                                         }
                                     }

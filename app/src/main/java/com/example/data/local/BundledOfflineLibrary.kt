@@ -69,6 +69,9 @@ class BundledOfflineLibrary(context: Context) {
 
     fun hasBundledQuran(): Boolean = ensureUthmani()?.has("1") == true
 
+    @Volatile
+    private var pageIndexMap: Map<Int, Triple<Int, Int, Int>>? = null
+
     /** Returns Pair(mushafPage 1..604, juz 1..30) for any Surah & Ayah using Madinah Mushaf metadata. */
     fun getPageAndJuz(surahNumber: Int, ayahNumber: Int): Pair<Int, Int>? {
         val arr = ensureMeta()?.optJSONArray(surahNumber.toString()) ?: return null
@@ -77,6 +80,30 @@ class BundledOfflineLibrary(context: Context) {
         val page = pair.optInt(0, -1)
         val juz = pair.optInt(1, -1)
         return if (page in 1..604 && juz in 1..30) page to juz else null
+    }
+
+    /** Returns Triple(surahNumber, ayahNumber, juz) for the first ayah appearing on a Madinah Mushaf page (1..604). */
+    fun getFirstAyahForPage(page: Int): Triple<Int, Int, Int>? {
+        if (page !in 1..604) return null
+        val map = pageIndexMap ?: synchronized(this) {
+            pageIndexMap ?: run {
+                val meta = ensureMeta() ?: return null
+                val built = HashMap<Int, Triple<Int, Int, Int>>(620)
+                for (surah in 1..114) {
+                    val arr = meta.optJSONArray(surah.toString()) ?: continue
+                    for (i in 0 until arr.length()) {
+                        val pair = arr.optJSONArray(i) ?: continue
+                        val p = pair.optInt(0, -1)
+                        val j = pair.optInt(1, -1)
+                        if (p in 1..604 && j in 1..30 && !built.containsKey(p)) {
+                            built[p] = Triple(surah, i + 1, j)
+                        }
+                    }
+                }
+                built
+            }.also { pageIndexMap = it }
+        }
+        return map[page]
     }
 
     /** Fast normalized Arabic phrase search across all 6,236 ayahs offline (ignores diacritics & alef variants while keeping word boundaries). */

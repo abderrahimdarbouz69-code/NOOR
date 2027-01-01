@@ -280,4 +280,16 @@ object NourStrings {
         AppLanguage.FR -> "Connexion"
         AppLanguage.EN -> "Sign in"
     }
+
+    fun mushafPagesModeLabel(lang: AppLanguage) = when (lang) {
+        AppLanguage.AR -> "صفحات المصحف"
+        AppLanguage.FR -> "Pages Mushaf"
+        AppLanguage.EN -> "Mushaf Pages"
+    }
+
+    fun mushafPageCounter(page: Int, total: Int, lang: AppLanguage) = when (lang) {
+        AppLanguage.AR -> "صفحة $page من $total"
+        AppLanguage.FR -> "Page $page / $total"
+        AppLanguage.EN -> "Page $page / $total"
+    }
 }

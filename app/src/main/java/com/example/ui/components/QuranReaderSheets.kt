@@ -375,21 +375,27 @@ fun QuranReaderSettingsSheet(
             // Reading Layout Mode Picker (Grouped Mushaf vs Verse-by-Verse)
             Text("نمط عرض القرآن الكريم:", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                val lang = com.example.domain.LocalAppLanguage.current
                 QuranDisplayMode.entries.forEach { mode ->
                     val selected = displayMode == mode
                     FilterChip(
                         selected = selected,
                         onClick = { onChangeDisplayMode(mode) },
-                        label = { Text(mode.arabicLabel) },
+                        label = {
+                            Text(
+                                text = if (mode == QuranDisplayMode.MUSHAF_PAGES) com.example.domain.NourStrings.mushafPagesModeLabel(lang) else mode.arabicLabel,
+                                maxLines = 1
+                            )
+                        },
                         shape = RoundedCornerShape(8.dp),
                         colors = xFilterChipColors(),
-                        border = xFilterChipBorder(selected = selected),
-                        modifier = Modifier
-                            .weight(1f)
-                            .testTag("settings_mode_${mode.id}")
+                        border = xFilterChipBorder(enabled = true, selected = selected),
+                        modifier = Modifier.testTag("settings_mode_${mode.id}")
                     )
                 }
             }

@@ -31,7 +31,8 @@ enum class QuranReaderTheme(val id: String, val arabicLabel: String) {
 
 enum class QuranDisplayMode(val id: String, val arabicLabel: String) {
     GROUPED_MUSHAF("grouped", "مصحف متصل"),
-    VERSE_BY_VERSE("verse_by_verse", "آية بآية");
+    VERSE_BY_VERSE("verse_by_verse", "آية بآية"),
+    MUSHAF_PAGES("mushaf_pages", "صفحات المصحف");
 
     companion object {
         fun fromId(id: String?): QuranDisplayMode =
