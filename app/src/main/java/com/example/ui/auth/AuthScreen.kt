@@ -66,7 +66,8 @@ import com.example.ui.theme.AmiriFontFamily
 
 @Composable
 fun AuthScreen(
-    onAuthSuccess: () -> Unit
+    onAuthSuccess: () -> Unit,
+    onContinueOffline: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -267,8 +268,34 @@ fun AuthScreen(
 
                 Spacer(modifier = Modifier.height(10.dp))
 
+                androidx.compose.material3.OutlinedButton(
+                    onClick = onContinueOffline,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp)
+                        .testTag("continue_offline_button"),
+                    shape = RoundedCornerShape(8.dp),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = MaterialTheme.colorScheme.onSurface
+                    )
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.AutoStories,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = com.example.domain.NourStrings.offlineBrowseButton(com.example.domain.LocalAppLanguage.current),
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(10.dp))
+
                 Text(
-                    text = "تسجيل دخول آمن عبر Google لحفظ محفوظاتك وتفضيلاتك في السحابة",
+                    text = "تسجيل دخول آمن عبر Google لحفظ محفوظاتك وتفضيلاتك والتواصل مع المجتمع عند توفر الإنترنت",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center

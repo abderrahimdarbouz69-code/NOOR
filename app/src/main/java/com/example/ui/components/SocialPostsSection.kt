@@ -317,7 +317,7 @@ fun SocialPostsFeedSection(
                                         text = post.authorName,
                                         style = MaterialTheme.typography.titleSmall,
                                         fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.primary
+                                        color = if (com.example.ui.theme.LocalNourCosmeticTheme.current == "x_classic") MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.primary
                                     )
                                     if (post.authorVerified) {
                                         VerifiedIslamicBadge(label = "موثق", isGold = true)

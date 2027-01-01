@@ -36,7 +36,7 @@ enum class HadithCategory(val id: String, val arabicTitle: String, val apiCollec
     NAWAWI("nawawi", "الأربعون النووية", "ara-nawawi"),
     IMAN("iman", "الإيمان والعقيدة", "ara-bukhari"),
     AKHLAQ("akhlaq", "الأخلاق والآداب", "ara-muslim"),
-    IBADAT("ibadat", "العبادات والأذكار", "ara-riyadassalihin");
+    IBADAT("ibadat", "العبادات والأذكار", "ara-tirmidhi");
 }
 
 data class HadithEntry(

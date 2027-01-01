@@ -84,8 +84,12 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.R
 import com.example.data.local.AppLanguage
+import com.example.data.local.BundledOfflineLibrary
+import com.example.data.local.NetworkConnectivityMonitor
 import com.example.data.local.NourPreferencesStore
+import com.example.data.local.OfflineIslamicCache
 import com.example.data.local.QuranAudioManager
+import com.example.data.network.NetworkModule
 import com.example.data.repository.IslamicContentRepository
 import com.example.data.repository.NourSocialRepository
 import com.example.data.repository.NourUserRepository
@@ -93,6 +97,7 @@ import com.example.domain.NourStrings
 import com.example.model.UiState
 import com.example.ui.auth.AuthScreen
 import com.example.ui.components.LiquidGlassBackdrop
+import com.example.ui.components.OfflineModeBanner
 import com.example.ui.screens.AccountScreen
 import com.example.ui.screens.AdhkarScreen
 import com.example.ui.screens.CommunityVideoScreen
@@ -102,6 +107,7 @@ import com.example.ui.screens.HadithScreen
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.LearnScreen
 import com.example.ui.screens.MessagesScreen
+import com.example.ui.screens.OfflineReaderShell
 import com.example.ui.screens.OwnerControlCenterScreen
 import com.example.ui.screens.PrayerCalendarScreen
 import com.example.ui.screens.QuranScreen
@@ -113,6 +119,8 @@ import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.firestoreSettings
+import com.google.firebase.firestore.persistentCacheSettings
 
 enum class NourDestination(
     val route: String,
@@ -156,16 +164,29 @@ enum class NourDestination(
 @Composable
 fun AppContent() {
     val context = LocalContext.current
+    LaunchedEffect(Unit) {
+        NetworkModule.initCache(context)
+        runCatching {
+            val dbId = context.getString(R.string.firestore_database_id)
+            FirebaseFirestore.getInstance(dbId).firestoreSettings = firestoreSettings {
+                setLocalCacheSettings(persistentCacheSettings {
+                    setSizeBytes(100L * 1024L * 1024L)
+                })
+            }
+        }
+    }
     val preferencesStore = remember(context) { NourPreferencesStore(context) }
     val localSettings by preferencesStore.settingsFlow.collectAsStateWithLifecycle()
     val policyAccepted = localSettings.acceptedPolicyVersion == NourPreferencesStore.CURRENT_POLICY_VERSION &&
         localSettings.acceptedPolicyTimestamp > 0L
 
     var currentUser by remember { mutableStateOf(Firebase.auth.currentUser) }
+    var offlineGuestMode by remember { mutableStateOf(false) }
 
     DisposableEffect(Unit) {
         val listener = FirebaseAuth.AuthStateListener { auth ->
             currentUser = auth.currentUser
+            if (auth.currentUser != null) offlineGuestMode = false
         }
         Firebase.auth.addAuthStateListener(listener)
         onDispose { Firebase.auth.removeAuthStateListener(listener) }
@@ -174,10 +195,14 @@ fun AppContent() {
     if (!policyAccepted) {
         NourTheme(
             darkTheme = localSettings.darkModeEnabled,
+            cosmeticTheme = localSettings.cosmeticTheme,
             language = localSettings.language,
             fontScaleMultiplier = localSettings.fontScale
         ) {
-            LiquidGlassBackdrop(modifier = Modifier.fillMaxSize()) {
+            LiquidGlassBackdrop(
+                cosmeticTheme = localSettings.cosmeticTheme,
+                modifier = Modifier.fillMaxSize()
+            ) {
                 FirstLaunchAgreementScreen(
                     selectedLanguage = localSettings.language,
                     onSelectLanguage = { preferencesStore.setLanguage(it) },
@@ -192,15 +217,29 @@ fun AppContent() {
     if (user == null) {
         NourTheme(
             darkTheme = localSettings.darkModeEnabled,
+            cosmeticTheme = localSettings.cosmeticTheme,
             language = localSettings.language,
             fontScaleMultiplier = localSettings.fontScale
         ) {
-            LiquidGlassBackdrop(modifier = Modifier.fillMaxSize()) {
-                AuthScreen(
-                    onAuthSuccess = {
-                        currentUser = Firebase.auth.currentUser
-                    }
-                )
+            LiquidGlassBackdrop(
+                cosmeticTheme = localSettings.cosmeticTheme,
+                modifier = Modifier.fillMaxSize()
+            ) {
+                if (offlineGuestMode) {
+                    OfflineReaderShell(
+                        preferencesStore = preferencesStore,
+                        onRequestSignIn = { offlineGuestMode = false }
+                    )
+                } else {
+                    AuthScreen(
+                        onAuthSuccess = {
+                            currentUser = Firebase.auth.currentUser
+                        },
+                        onContinueOffline = {
+                            offlineGuestMode = true
+                        }
+                    )
+                }
             }
         }
     } else {
@@ -222,6 +261,12 @@ private fun NourAuthenticatedShell(
     preferencesStore: NourPreferencesStore
 ) {
     val context = LocalContext.current
+    val connectivityMonitor = remember(context) { NetworkConnectivityMonitor(context) }
+    val offlineCache = remember(context) { OfflineIslamicCache(context) }
+    val bundledLibrary = remember(context) { BundledOfflineLibrary(context) }
+    DisposableEffect(connectivityMonitor) {
+        onDispose { connectivityMonitor.unregister() }
+    }
     val viewModel: NourViewModel = viewModel(
         key = currentUserId,
         factory = viewModelFactory {
@@ -237,13 +282,20 @@ private fun NourAuthenticatedShell(
                     quranAudioManager = QuranAudioManager(app.applicationContext, preferencesStore),
                     userRepository = NourUserRepository(db),
                     socialRepository = NourSocialRepository(db),
-                    contentRepository = IslamicContentRepository(),
+                    contentRepository = IslamicContentRepository(
+                        offlineCache = offlineCache,
+                        bundledLibrary = bundledLibrary,
+                        isOnlineCheck = { connectivityMonitor.checkCurrentConnectivity() }
+                    ),
                     currentUserId = currentUserId,
-                    initialDisplayName = displayName
+                    initialDisplayName = displayName,
+                    connectivityMonitor = connectivityMonitor
                 )
             }
         }
     )
+    val isOnline by viewModel.isOnline.collectAsStateWithLifecycle()
+    val offlinePackStatus by viewModel.offlinePackStatus.collectAsStateWithLifecycle()
 
     val localSettings by viewModel.localSettingsState.collectAsStateWithLifecycle()
     val quranAudioState by viewModel.quranAudioState.collectAsStateWithLifecycle()
@@ -299,6 +351,11 @@ private fun NourAuthenticatedShell(
     val blockedUsers = (blockedUsersState as? UiState.Success)?.data.orEmpty()
     val blockedUserIds = remember(blockedUsers) { blockedUsers.map { it.blockedUserId }.toSet() }
     val myTickets = (myTicketsState as? UiState.Success)?.data.orEmpty()
+    val unreadMessagesCount = remember(messagesState, currentUserId) {
+        (messagesState as? UiState.Success)?.data?.count {
+            it.recipientId == currentUserId && it.readAt == null
+        } ?: 0
+    }
 
     val lang = localSettings.language
     var currentDestination by remember { mutableStateOf(NourDestination.HOME) }
@@ -344,7 +401,7 @@ private fun NourAuthenticatedShell(
         NourDestination.ACCOUNT
     )
 
-    val activeCosmeticTheme = profile?.cosmeticTheme ?: "emerald_sanctuary"
+    val activeCosmeticTheme = localSettings.cosmeticTheme.ifBlank { profile?.cosmeticTheme ?: NourPreferencesStore.DEFAULT_COSMETIC_THEME }
     NourTheme(
         darkTheme = localSettings.darkModeEnabled,
         cosmeticTheme = activeCosmeticTheme,
@@ -488,10 +545,28 @@ private fun NourAuthenticatedShell(
                                             },
                                             icon = {
                                                 val selected = currentDestination == dest
-                                                Icon(
-                                                    if (selected) dest.activeIcon else dest.inactiveIcon,
-                                                    contentDescription = dest.label(lang)
-                                                )
+                                                if (dest == NourDestination.MESSAGES && unreadMessagesCount > 0) {
+                                                    androidx.compose.material3.BadgedBox(
+                                                        badge = {
+                                                            androidx.compose.material3.Badge(
+                                                                containerColor = MaterialTheme.colorScheme.primary,
+                                                                contentColor = MaterialTheme.colorScheme.onPrimary
+                                                            ) {
+                                                                Text(if (unreadMessagesCount > 9) "9+" else "$unreadMessagesCount")
+                                                            }
+                                                        }
+                                                    ) {
+                                                        Icon(
+                                                            if (selected) dest.activeIcon else dest.inactiveIcon,
+                                                            contentDescription = dest.label(lang)
+                                                        )
+                                                    }
+                                                } else {
+                                                    Icon(
+                                                        if (selected) dest.activeIcon else dest.inactiveIcon,
+                                                        contentDescription = dest.label(lang)
+                                                    )
+                                                }
                                             },
                                             label = { Text(dest.label(lang), maxLines = 1) },
                                             colors = NavigationBarItemDefaults.colors(
@@ -546,6 +621,9 @@ private fun NourAuthenticatedShell(
                         }
 
                         Column(modifier = Modifier.weight(1f)) {
+                            if (!isOnline) {
+                                OfflineModeBanner()
+                            }
                             if (profile?.accountStatus == "banned" && currentDestination != NourDestination.OWNER_PANEL) {
                                 Surface(
                                     color = MaterialTheme.colorScheme.errorContainer,
@@ -652,7 +730,9 @@ private fun NourAuthenticatedShell(
                                         onSelectTranslation = viewModel::selectTranslationEdition,
                                         dailyQuranGoal = localSettings.dailyQuranGoalVerses,
                                         versesReadToday = (todayLog?.quranVersesRead ?: 0L).toInt(),
-                                        onMarkGoalProgress = viewModel::incrementQuranGoalProgress
+                                        onMarkGoalProgress = viewModel::incrementQuranGoalProgress,
+                                        onGetPageAndJuz = viewModel::getMushafPageAndJuz,
+                                        onSearchAllQuran = viewModel::searchAllQuran
                                     )
 
                                     NourDestination.COMMUNITY -> CommunityVideoScreen(
@@ -749,7 +829,9 @@ private fun NourAuthenticatedShell(
                                         },
                                         onOpenPolicyViewer = { showPolicyViewer = true },
                                         onSubmitSupportTicket = viewModel::submitSupportTicket,
-                                        onOpenOwnerPanel = { currentDestination = NourDestination.OWNER_PANEL }
+                                        onOpenOwnerPanel = { currentDestination = NourDestination.OWNER_PANEL },
+                                        offlinePackStatus = offlinePackStatus,
+                                        onDownloadOfflinePack = viewModel::downloadFullOfflinePack
                                     )
 
                                     NourDestination.HADITH -> HadithScreen(

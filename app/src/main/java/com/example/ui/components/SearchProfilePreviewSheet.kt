@@ -167,12 +167,7 @@ fun PublicProfilePreviewSheet(
                                 overflow = TextOverflow.Ellipsis
                             )
                             if (profile.verifiedBadge) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Verified,
-                                    contentDescription = "حساب موثق",
-                                    tint = MaterialTheme.colorScheme.secondary,
-                                    modifier = Modifier.size(18.dp)
-                                )
+                                VerifiedIslamicBadge(isGold = true)
                             }
                         }
                         Text(

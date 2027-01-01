@@ -83,6 +83,7 @@ fun MessagesScreen(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val lang = com.example.domain.LocalAppLanguage.current
     var recipientInput by remember(initialRecipientId) { mutableStateOf(initialRecipientId) }
     var bodyInput by remember { mutableStateOf("") }
     var messageType by remember { mutableStateOf("direct") }
@@ -91,9 +92,22 @@ fun MessagesScreen(
     var isRecording by remember { mutableStateOf(false) }
     var recordedPath by remember { mutableStateOf("") }
     var recorder by remember { mutableStateOf<MediaRecorder?>(null) }
+    var activePlayer by remember { mutableStateOf<MediaPlayer?>(null) }
+    var playingMessageId by remember { mutableStateOf<String?>(null) }
     var voiceNotice by remember { mutableStateOf<String?>(null) }
 
+    fun stopActivePlayer() {
+        activePlayer?.let { mp ->
+            runCatching { if (mp.isPlaying) mp.stop() }
+            runCatching { mp.release() }
+        }
+        activePlayer = null
+        playingMessageId = null
+    }
+
     fun startRecording() {
+        stopActivePlayer()
+        var pendingRecorder: MediaRecorder? = null
         try {
             val outDir = File(context.filesDir, "voice_notes").apply { mkdirs() }
             val outFile = File(outDir, "vn_${System.currentTimeMillis()}.m4a")
@@ -103,6 +117,7 @@ fun MessagesScreen(
                 @Suppress("DEPRECATION")
                 MediaRecorder()
             }
+            pendingRecorder = r
             r.setAudioSource(MediaRecorder.AudioSource.MIC)
             r.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
             r.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
@@ -114,6 +129,8 @@ fun MessagesScreen(
             isRecording = true
             voiceNotice = "جاري تسجيل ملاحظة صوتية محلية..."
         } catch (e: Exception) {
+            runCatching { pendingRecorder?.release() }
+            recorder = null
             voiceNotice = "تعذّر بدء التسجيل: ${e.localizedMessage ?: "خطأ بالميكروفون"}"
             isRecording = false
         }
@@ -122,6 +139,8 @@ fun MessagesScreen(
     fun stopRecording() {
         runCatching {
             recorder?.stop()
+        }
+        runCatching {
             recorder?.release()
         }
         recorder = null
@@ -141,6 +160,8 @@ fun MessagesScreen(
     DisposableEffect(Unit) {
         onDispose {
             runCatching { recorder?.release() }
+            recorder = null
+            stopActivePlayer()
         }
     }
 
@@ -471,25 +492,62 @@ fun MessagesScreen(
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
-                                if (msg.voiceNotePath.isNotBlank() && File(msg.voiceNotePath).exists()) {
+                                if (msg.voiceNotePath.isNotBlank()) {
                                     Spacer(modifier = Modifier.height(6.dp))
-                                    FilterChip(
-                                        selected = false,
-                                        onClick = {
-                                            runCatching {
-                                                val mp = MediaPlayer()
-                                                mp.setDataSource(msg.voiceNotePath)
-                                                mp.prepare()
-                                                mp.setOnCompletionListener { it.release() }
-                                                mp.start()
-                                            }
-                                        },
-                                        shape = RoundedCornerShape(6.dp),
-                                        colors = xFilterChipColors(),
-                                        border = xFilterChipBorder(selected = false),
-                                        leadingIcon = { Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp)) },
-                                        label = { Text("تشغيل الملاحظة الصوتية المحلية") }
-                                    )
+                                    val voiceFile = remember(msg.voiceNotePath) { File(msg.voiceNotePath) }
+                                    if (voiceFile.exists()) {
+                                        val isThisPlaying = playingMessageId == msg.id
+                                        FilterChip(
+                                            selected = isThisPlaying,
+                                            onClick = {
+                                                if (isThisPlaying) {
+                                                    stopActivePlayer()
+                                                } else {
+                                                    stopActivePlayer()
+                                                    var mp: MediaPlayer? = null
+                                                    try {
+                                                        mp = MediaPlayer().apply {
+                                                            setDataSource(voiceFile.absolutePath)
+                                                            setOnCompletionListener { player ->
+                                                                runCatching { player.release() }
+                                                                if (activePlayer === player) {
+                                                                    activePlayer = null
+                                                                    playingMessageId = null
+                                                                }
+                                                            }
+                                                            setOnErrorListener { player, _, _ ->
+                                                                runCatching { player.release() }
+                                                                if (activePlayer === player) {
+                                                                    activePlayer = null
+                                                                    playingMessageId = null
+                                                                }
+                                                                true
+                                                            }
+                                                            prepare()
+                                                            start()
+                                                        }
+                                                        activePlayer = mp
+                                                        playingMessageId = msg.id
+                                                    } catch (_: Exception) {
+                                                        runCatching { mp?.release() }
+                                                        stopActivePlayer()
+                                                        voiceNotice = "تعذّر تشغيل الملاحظة الصوتية."
+                                                    }
+                                                }
+                                            },
+                                            shape = RoundedCornerShape(6.dp),
+                                            colors = xFilterChipColors(),
+                                            border = xFilterChipBorder(selected = isThisPlaying),
+                                            leadingIcon = { Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                                            label = { Text(com.example.domain.NourStrings.voiceNoteLocalPlay(lang)) }
+                                        )
+                                    } else {
+                                        Text(
+                                            text = com.example.domain.NourStrings.voiceNoteDeviceOnly(lang),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
                                 }
                             }
                         }

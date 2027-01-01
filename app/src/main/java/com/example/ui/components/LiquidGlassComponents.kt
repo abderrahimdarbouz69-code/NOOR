@@ -128,17 +128,34 @@ fun LiquidGlassCard(
 
 @Composable
 fun VerifiedIslamicBadge(
-    label: String = "محتوى إسلامي موثق",
+    label: String = "موثق",
     isGold: Boolean = false,
+    showLabel: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val isXClassic = LocalNourCosmeticTheme.current == "x_classic"
+    val content = when {
+        isXClassic -> XClassicBlue
+        isGold -> MaterialTheme.colorScheme.secondary
+        else -> MaterialTheme.colorScheme.primary
+    }
+
+    if (!showLabel || label.isBlank()) {
+        Icon(
+            imageVector = Icons.Rounded.Verified,
+            contentDescription = label.ifBlank { "موثق" },
+            tint = content,
+            modifier = modifier.size(18.dp)
+        )
+        return
+    }
+
     val container = when {
         isXClassic -> Color.Transparent
         isGold -> MaterialTheme.colorScheme.secondaryContainer
         else -> MaterialTheme.colorScheme.primaryContainer
     }
-    val content = when {
+    val textContent = when {
         isXClassic -> XClassicBlue
         isGold -> MaterialTheme.colorScheme.onSecondaryContainer
         else -> MaterialTheme.colorScheme.onPrimaryContainer
@@ -163,7 +180,7 @@ fun VerifiedIslamicBadge(
             Icon(
                 imageVector = Icons.Rounded.Verified,
                 contentDescription = label,
-                tint = content,
+                tint = textContent,
                 modifier = Modifier.size(14.dp)
             )
             if (isXClassic) {
@@ -177,7 +194,7 @@ fun VerifiedIslamicBadge(
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
-                color = content,
+                color = textContent,
                 fontWeight = FontWeight.Medium
             )
         }

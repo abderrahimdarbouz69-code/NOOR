@@ -18,7 +18,7 @@
         "verifiedBadge": { "type": "boolean" },
         "claimedMilestones": { "type": "array" },
         "lastActiveDateKey": { "type": "string" },
-        "cosmeticTheme": { "type": "string", "enum": ["emerald_sanctuary", "royal_gold", "night_sky", "madinah_rose"] },
+        "cosmeticTheme": { "type": "string", "enum": ["emerald_sanctuary", "royal_gold", "night_sky", "madinah_rose", "x_classic"] },
         "parentalModeEnabled": { "type": "boolean" },
         "dailyLimitMinutes": { "type": "integer" },
         "darkModeEnabled": { "type": "boolean" },

@@ -124,7 +124,13 @@ fun VideoPlayerDialog(
 
                 // Real Android VideoView player for picked local content:// URIs or HTTPS MP4/WebM URLs
                 val isPortrait = video.orientation == "portrait" || video.formatType == "short"
-                if (video.mediaUrl.startsWith("content://") || video.mediaUrl.startsWith("https://")) {
+                val isLocalContent = video.mediaUrl.startsWith("content://")
+                val safeRemoteVideoUrl = remember(video.mediaUrl) {
+                    com.example.domain.NourPlatformRules.sanitizeHttpUrl(video.mediaUrl)
+                        ?.takeIf { it.startsWith("https://", ignoreCase = true) }
+                }
+                if (isLocalContent || safeRemoteVideoUrl != null) {
+                    val effectiveUrl = if (isLocalContent) video.mediaUrl else safeRemoteVideoUrl!!
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -142,8 +148,8 @@ fun VideoPlayerDialog(
                                         true
                                     }
                                     try {
-                                        val parsed = Uri.parse(video.mediaUrl)
-                                        if (video.mediaUrl.startsWith("content://")) {
+                                        val parsed = Uri.parse(effectiveUrl)
+                                        if (isLocalContent) {
                                             ctx.contentResolver.openInputStream(parsed)?.close()
                                         }
                                         setVideoURI(parsed)
@@ -155,6 +161,9 @@ fun VideoPlayerDialog(
                                         playbackError = "هذا المقطع محفوظ محلياً على جهاز الناشر ولا يتوفر رابط بث مباشر له حالياً."
                                     }
                                 }
+                            },
+                            onRelease = { view ->
+                                runCatching { view.stopPlayback() }
                             },
                             modifier = Modifier.matchParentSize()
                         )

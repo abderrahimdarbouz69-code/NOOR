@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -71,6 +72,9 @@ import com.example.data.local.QuranAudioState
 import com.example.data.local.QuranDisplayMode
 import com.example.data.local.QuranReaderTheme
 import com.example.data.local.QuranReciter
+import com.example.data.local.QuranSearchHit
+import com.example.domain.LocalAppLanguage
+import com.example.domain.NourStrings
 import com.example.model.BookmarkType
 import com.example.model.QuranAyah
 import com.example.model.QuranReadingRoom
@@ -94,6 +98,7 @@ import com.example.ui.components.xFilterChipColors
 import com.example.ui.components.xTextFieldColors
 import com.example.ui.theme.AmiriFontFamily
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
@@ -138,9 +143,12 @@ fun QuranScreen(
     dailyQuranGoal: Int = 20,
     versesReadToday: Int = 0,
     onMarkGoalProgress: (Int) -> Unit = {},
+    onGetPageAndJuz: (Int, Int) -> Pair<Int, Int>? = { _, _ -> null },
+    onSearchAllQuran: suspend (String) -> List<QuranSearchHit> = { emptyList() },
     modifier: Modifier = Modifier
 ) {
     val scope = rememberCoroutineScope()
+    val lang = LocalAppLanguage.current
     val palette = remember(readerTheme) { paletteForQuranTheme(readerTheme) }
 
     var showReadingRooms by remember { mutableStateOf(false) }
@@ -148,6 +156,9 @@ fun QuranScreen(
     var showSettingsSheet by remember { mutableStateOf(false) }
     var showAudioBar by remember { mutableStateOf(false) }
     var showSearchBar by remember { mutableStateOf(false) }
+    var globalSearchMode by remember { mutableStateOf(false) }
+    var globalSearchHits by remember { mutableStateOf<List<QuranSearchHit>>(emptyList()) }
+    var isGlobalSearching by remember { mutableStateOf(false) }
     var verseSearchQuery by remember(selectedSurah.number) { mutableStateOf("") }
 
     // Cache last successfully loaded ayahs for the SAME surah so switching Tafsir scholars
@@ -175,6 +186,25 @@ fun QuranScreen(
     var fullTafsirAyahKey by remember(selectedSurah.number) { mutableStateOf<String?>(null) }
 
     var pendingJumpAyahNumber by remember { mutableStateOf<Int?>(null) }
+    var pendingJumpSurahNumber by remember { mutableStateOf<Int?>(null) }
+
+    LaunchedEffect(globalSearchMode, verseSearchQuery) {
+        if (!globalSearchMode) {
+            globalSearchHits = emptyList()
+            isGlobalSearching = false
+            return@LaunchedEffect
+        }
+        val trimmed = verseSearchQuery.trim()
+        if (trimmed.length < 2) {
+            globalSearchHits = emptyList()
+            isGlobalSearching = false
+            return@LaunchedEffect
+        }
+        isGlobalSearching = true
+        delay(180L)
+        globalSearchHits = onSearchAllQuran(trimmed)
+        isGlobalSearching = false
+    }
 
     val listState = rememberLazyListState()
 
@@ -182,17 +212,23 @@ fun QuranScreen(
         bookmarks.filter { it.itemType == BookmarkType.QURAN.firestoreKey }.map { it.refId }.toSet()
     }
 
-    val filteredAyahs = remember(activeAyahs, verseSearchQuery) {
+    val filteredAyahs = remember(activeAyahs, verseSearchQuery, globalSearchMode) {
         val q = verseSearchQuery.trim()
-        if (q.isEmpty()) activeAyahs
-        else activeAyahs.filter { it.text.contains(q) || it.ayahNumber.toString() == q }
+        if (globalSearchMode || q.isEmpty()) activeAyahs
+        else {
+            val normQ = com.example.data.seed.QuranScholarlyLibrary.normalizeArabicPhrase(q)
+            activeAyahs.filter { ayah ->
+                ayah.ayahNumber.toString() == q ||
+                    (normQ.isNotEmpty() && com.example.data.seed.QuranScholarlyLibrary.normalizeArabicPhrase(ayah.text).contains(normQ))
+            }
+        }
     }
 
     val groupedPages = remember(filteredAyahs) {
         groupAyahsIntoMushafPages(filteredAyahs)
     }
 
-    val showBismillahBanner = selectedSurah.number != 1 && selectedSurah.number != 9 && verseSearchQuery.isBlank()
+    val showBismillahBanner = selectedSurah.number != 1 && selectedSurah.number != 9 && (globalSearchMode || verseSearchQuery.isBlank())
     val headerItemsCount = 1 + (if (showBismillahBanner) 1 else 0) // 1 for top meta/progress card
 
     val currentVisibleAyahNumber by remember(groupedPages, filteredAyahs, displayMode, headerItemsCount) {
@@ -229,9 +265,13 @@ fun QuranScreen(
             }
     }
 
-    // Handle pending jump-to-verse (from Resume, Surah Index sheet, or switching reading mode)
-    LaunchedEffect(pendingJumpAyahNumber, displayMode, groupedPages.size, filteredAyahs.size) {
+    // Handle pending jump-to-verse (from Resume, Surah Index sheet, global search, or switching reading mode)
+    LaunchedEffect(pendingJumpAyahNumber, pendingJumpSurahNumber, displayMode, groupedPages.size, filteredAyahs.size, selectedSurah.number, activeAyahs) {
         val targetAyah = pendingJumpAyahNumber ?: return@LaunchedEffect
+        val targetSurah = pendingJumpSurahNumber
+        if (targetSurah != null && (selectedSurah.number != targetSurah || activeAyahs.firstOrNull()?.surahNumber != targetSurah)) {
+            return@LaunchedEffect
+        }
         when (displayMode) {
             QuranDisplayMode.GROUPED_MUSHAF -> {
                 if (groupedPages.isNotEmpty()) {
@@ -241,6 +281,7 @@ fun QuranScreen(
                     if (pageIdx >= 0) {
                         listState.scrollToItem(pageIdx + headerItemsCount)
                         pendingJumpAyahNumber = null
+                        pendingJumpSurahNumber = null
                     }
                 }
             }
@@ -250,6 +291,7 @@ fun QuranScreen(
                     if (verseIdx >= 0) {
                         listState.scrollToItem(verseIdx + headerItemsCount)
                         pendingJumpAyahNumber = null
+                        pendingJumpSurahNumber = null
                     }
                 }
             }
@@ -354,10 +396,21 @@ fun QuranScreen(
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 if (!showReadingRooms) {
+                                    val pageJuz = remember(selectedSurah.number, currentVisibleAyahNumber) {
+                                        onGetPageAndJuz(selectedSurah.number, currentVisibleAyahNumber)
+                                    }
+                                    val subtitle = buildString {
+                                        append("${selectedSurah.number} • ${selectedSurah.revelationTypeArabic} • ${selectedSurah.ayahCount} آية")
+                                        if (pageJuz != null) {
+                                            append(" • ${NourStrings.mushafPageJuzLabel(pageJuz.first, pageJuz.second, lang)}")
+                                        }
+                                    }
                                     Text(
-                                        text = "${selectedSurah.number} • ${selectedSurah.revelationTypeArabic} • ${selectedSurah.ayahCount} آية",
+                                        text = subtitle,
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = palette.gold
+                                        color = palette.gold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
                                     )
                                 }
                             }
@@ -450,26 +503,139 @@ fun QuranScreen(
                     }
 
                     AnimatedVisibility(visible = !showReadingRooms && showSearchBar) {
-                        OutlinedTextField(
-                            value = verseSearchQuery,
-                            onValueChange = { verseSearchQuery = it },
-                            placeholder = { Text("ابحث في آيات سورة ${selectedSurah.arabicName} أو أدخل رقم آية...") },
-                            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
-                            trailingIcon = {
-                                if (verseSearchQuery.isNotEmpty()) {
-                                    IconButton(onClick = { verseSearchQuery = "" }) {
-                                        Icon(Icons.Rounded.Close, contentDescription = "مسح البحث")
-                                    }
-                                }
-                            },
-                            singleLine = true,
-                            shape = RoundedCornerShape(8.dp),
-                            colors = xTextFieldColors(),
+                        Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 14.dp, vertical = 8.dp)
-                                .testTag("quran_verse_search_input")
-                        )
+                                .padding(horizontal = 14.dp, vertical = 6.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                modifier = Modifier.horizontalScroll(rememberScrollState())
+                            ) {
+                                FilterChip(
+                                    selected = !globalSearchMode,
+                                    onClick = { globalSearchMode = false },
+                                    label = { Text(NourStrings.searchScopeSurah(lang)) },
+                                    colors = xFilterChipColors(),
+                                    border = xFilterChipBorder(enabled = true, selected = !globalSearchMode),
+                                    modifier = Modifier.testTag("quran_search_scope_surah")
+                                )
+                                FilterChip(
+                                    selected = globalSearchMode,
+                                    onClick = { globalSearchMode = true },
+                                    label = { Text(NourStrings.searchScopeAllQuran(lang)) },
+                                    colors = xFilterChipColors(),
+                                    border = xFilterChipBorder(enabled = true, selected = globalSearchMode),
+                                    modifier = Modifier.testTag("quran_search_scope_all")
+                                )
+                            }
+                            OutlinedTextField(
+                                value = verseSearchQuery,
+                                onValueChange = { verseSearchQuery = it },
+                                placeholder = {
+                                    Text(
+                                        if (globalSearchMode) NourStrings.globalQuranSearchHint(lang)
+                                        else "ابحث في آيات سورة ${selectedSurah.arabicName} أو أدخل رقم آية..."
+                                    )
+                                },
+                                leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+                                trailingIcon = {
+                                    if (verseSearchQuery.isNotEmpty()) {
+                                        IconButton(onClick = { verseSearchQuery = "" }) {
+                                            Icon(Icons.Rounded.Close, contentDescription = "مسح البحث")
+                                        }
+                                    }
+                                },
+                                singleLine = true,
+                                shape = RoundedCornerShape(8.dp),
+                                colors = xTextFieldColors(),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("quran_verse_search_input")
+                            )
+                            if (globalSearchMode && verseSearchQuery.trim().length >= 2) {
+                                when {
+                                    isGlobalSearching -> {
+                                        LinearProgressIndicator(
+                                            modifier = Modifier.fillMaxWidth().height(2.dp),
+                                            color = palette.accent,
+                                            trackColor = palette.divider
+                                        )
+                                    }
+                                    globalSearchHits.isEmpty() -> {
+                                        Text(
+                                            text = NourStrings.noMatchingResults(lang),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = palette.secondaryText,
+                                            modifier = Modifier.padding(vertical = 6.dp, horizontal = 4.dp)
+                                        )
+                                    }
+                                    else -> {
+                                        Surface(
+                                            color = palette.surface,
+                                            shape = RoundedCornerShape(10.dp),
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .border(1.dp, palette.divider, RoundedCornerShape(10.dp))
+                                                .testTag("quran_global_search_results")
+                                        ) {
+                                            LazyColumn(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .heightIn(max = 220.dp)
+                                            ) {
+                                                items(
+                                                    items = globalSearchHits,
+                                                    key = { "${it.surahNumber}:${it.ayahNumber}" }
+                                                ) { hit ->
+                                                    Column(
+                                                        modifier = Modifier
+                                                            .fillMaxWidth()
+                                                            .clickable {
+                                                                pendingJumpSurahNumber = hit.surahNumber
+                                                                pendingJumpAyahNumber = hit.ayahNumber
+                                                                if (hit.surahNumber != selectedSurah.number) {
+                                                                    onSelectSurah(hit.surahNumber)
+                                                                }
+                                                                onSaveLastReadPosition(hit.surahNumber, hit.ayahNumber)
+                                                                showSearchBar = false
+                                                                globalSearchMode = false
+                                                                verseSearchQuery = ""
+                                                            }
+                                                            .padding(horizontal = 12.dp, vertical = 10.dp)
+                                                    ) {
+                                                        val metaLine = buildString {
+                                                            append("سورة ${hit.surahName} • آية ${hit.ayahNumber}")
+                                                            if (hit.page != null && hit.juz != null) {
+                                                                append(" • ${NourStrings.mushafPageJuzLabel(hit.page, hit.juz, lang)}")
+                                                            }
+                                                        }
+                                                        Text(
+                                                            text = metaLine,
+                                                            style = MaterialTheme.typography.labelSmall,
+                                                            color = palette.gold,
+                                                            fontWeight = FontWeight.SemiBold,
+                                                            maxLines = 1,
+                                                            overflow = TextOverflow.Ellipsis
+                                                        )
+                                                        Text(
+                                                            text = hit.text,
+                                                            style = MaterialTheme.typography.bodyMedium,
+                                                            fontFamily = AmiriFontFamily,
+                                                            color = palette.primaryText,
+                                                            maxLines = 2,
+                                                            overflow = TextOverflow.Ellipsis
+                                                        )
+                                                    }
+                                                    HorizontalDivider(thickness = 0.5.dp, color = palette.divider)
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
 
                     AnimatedVisibility(visible = !showReadingRooms && audioState != null && (showAudioBar || audioState.isPlaying || audioState.isDownloading)) {

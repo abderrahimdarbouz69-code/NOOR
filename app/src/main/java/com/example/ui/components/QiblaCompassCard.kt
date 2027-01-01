@@ -63,7 +63,8 @@ fun QiblaCompassCard(
     var hasSensors by remember { mutableStateOf(true) }
 
     DisposableEffect(context) {
-        val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
+        val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
+            ?: return@DisposableEffect onDispose {}
         val accel = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
         val magnet = sensorManager.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD)
         val displayManager = context.getSystemService(DisplayManager::class.java)

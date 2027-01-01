@@ -81,8 +81,12 @@ fun SurahIndexModalSheet(
     val filtered = remember(allSurahs, searchQuery) {
         val q = searchQuery.trim()
         if (q.isBlank()) allSurahs
-        else allSurahs.filter {
-            it.arabicName.contains(q) || it.number.toString() == q
+        else {
+            val normQ = com.example.data.seed.QuranScholarlyLibrary.normalizeArabicPhrase(q)
+            allSurahs.filter {
+                it.number.toString() == q ||
+                    (normQ.isNotEmpty() && com.example.data.seed.QuranScholarlyLibrary.normalizeArabicPhrase(it.arabicName).contains(normQ))
+            }
         }
     }
 

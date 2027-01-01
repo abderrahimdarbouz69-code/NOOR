@@ -92,8 +92,9 @@ fun HadithScreen(
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
+                val lang = com.example.domain.LocalAppLanguage.current
                 Text(
-                    text = "الأحاديث النبوية الصحيحة",
+                    text = com.example.domain.NourStrings.hadithHeaderTitle(lang),
                     style = MaterialTheme.typography.headlineLarge,
                     fontFamily = AmiriFontFamily,
                     color = MaterialTheme.colorScheme.primary
@@ -121,7 +122,7 @@ fun HadithScreen(
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = { Text("ابحث في الأحاديث (المتن، العنوان، الراوي، المصدر)...") },
+                    placeholder = { Text(com.example.domain.NourStrings.hadithSearchHint(com.example.domain.LocalAppLanguage.current)) },
                     leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = "بحث في الأحاديث") },
                     trailingIcon = {
                         if (searchQuery.isNotEmpty()) {
@@ -151,7 +152,7 @@ fun HadithScreen(
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         CircularProgressIndicator()
                         Spacer(modifier = Modifier.height(10.dp))
-                        Text("جاري تحميل الأحاديث النبوية المعتمدة...")
+                        Text(com.example.domain.NourStrings.hadithLoading(com.example.domain.LocalAppLanguage.current))
                     }
                 }
             }
@@ -164,11 +165,18 @@ fun HadithScreen(
                 val filteredHadiths = remember(hadithsState.data, searchQuery) {
                     val q = searchQuery.trim()
                     if (q.isEmpty()) hadithsState.data
-                    else hadithsState.data.filter {
-                        it.arabicMatn.contains(q, ignoreCase = true) ||
-                            it.title.contains(q, ignoreCase = true) ||
-                            it.narrator.contains(q, ignoreCase = true) ||
-                            it.sourceReference.contains(q, ignoreCase = true)
+                    else {
+                        val normQ = com.example.data.seed.QuranScholarlyLibrary.normalizeArabicPhrase(q)
+                        hadithsState.data.filter {
+                            (normQ.isNotEmpty() && (
+                                com.example.data.seed.QuranScholarlyLibrary.normalizeArabicPhrase(it.arabicMatn).contains(normQ) ||
+                                    com.example.data.seed.QuranScholarlyLibrary.normalizeArabicPhrase(it.title).contains(normQ) ||
+                                    com.example.data.seed.QuranScholarlyLibrary.normalizeArabicPhrase(it.narrator).contains(normQ) ||
+                                    com.example.data.seed.QuranScholarlyLibrary.normalizeArabicPhrase(it.sourceReference).contains(normQ)
+                                )) ||
+                                it.arabicMatn.contains(q, ignoreCase = true) ||
+                                it.sourceReference.contains(q, ignoreCase = true)
+                        }
                     }
                 }
                 if (filteredHadiths.isEmpty()) {
@@ -214,10 +222,11 @@ fun HadithScreen(
                                             style = MaterialTheme.typography.titleMedium,
                                             color = MaterialTheme.colorScheme.primary
                                         )
+                                        val isWeakGrade = hadith.grade.contains("ضعيف") || hadith.grade.contains("موضوع")
                                         Text(
                                             text = "${hadith.sourceReference} • ${hadith.grade}",
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.secondary
+                                            color = if (isWeakGrade) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.secondary
                                         )
                                     }
 
@@ -228,7 +237,7 @@ fun HadithScreen(
                                                 hadith.id,
                                                 hadith.title,
                                                 hadith.arabicMatn,
-                                                hadith.sharhSource
+                                                hadith.sharhSource.ifBlank { hadith.sourceReference }
                                             )
                                         }
                                     ) {
@@ -271,11 +280,13 @@ fun HadithScreen(
                                     onDismiss = { selectedWordByHadith.remove(hadith.id) }
                                 )
 
+                                val hasRealSharh = hadith.sharhText.isNotBlank()
+                                val lang = com.example.domain.LocalAppLanguage.current
                                 ScholarlyPanel(
                                     visible = isSharhOpen,
-                                    title = "شرح الحديث المعتمد",
-                                    sourceLabel = hadith.sharhSource,
-                                    bodyText = hadith.sharhText,
+                                    title = com.example.domain.NourStrings.hadithSharhTitle(hasRealSharh, lang),
+                                    sourceLabel = hadith.sharhSource.ifBlank { hadith.sourceReference },
+                                    bodyText = if (hasRealSharh) hadith.sharhText else com.example.domain.NourStrings.hadithNoSharhYet(lang),
                                     isBookmarked = isBookmarked,
                                     onToggleBookmark = {
                                         onToggleBookmark(
@@ -283,7 +294,7 @@ fun HadithScreen(
                                             hadith.id,
                                             hadith.title,
                                             hadith.arabicMatn,
-                                            hadith.sharhSource
+                                            hadith.sharhSource.ifBlank { hadith.sourceReference }
                                         )
                                     },
                                     onClose = { expandedSharhByHadith[hadith.id] = false }

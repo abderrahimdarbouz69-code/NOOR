@@ -55,7 +55,7 @@ service cloud.firestore {
              (!('verifiedBadge' in data) || data.verifiedBadge is bool) &&
              (!('claimedMilestones' in data) || (data.claimedMilestones is list && data.claimedMilestones.size() <= 20 && (data.claimedMilestones.size() == 0 || data.claimedMilestones[0] is string))) &&
              (!('lastActiveDateKey' in data) || (data.lastActiveDateKey is string && data.lastActiveDateKey.size() <= 20)) &&
-             (!('cosmeticTheme' in data) || data.cosmeticTheme in ['emerald_sanctuary', 'royal_gold', 'night_sky', 'madinah_rose']) &&
+             (!('cosmeticTheme' in data) || data.cosmeticTheme in ['emerald_sanctuary', 'royal_gold', 'night_sky', 'madinah_rose', 'x_classic']) &&
              (!('parentalModeEnabled' in data) || data.parentalModeEnabled is bool) &&
              (!('dailyLimitMinutes' in data) || (data.dailyLimitMinutes is int && data.dailyLimitMinutes >= 15 && data.dailyLimitMinutes <= 480)) &&
              (!('darkModeEnabled' in data) || data.darkModeEnabled is bool) &&
@@ -509,6 +509,7 @@ service cloud.firestore {
                        (
                          isAdmin() ||
                          (
+                           isNotBanned() &&
                            incoming().creatorId == request.auth.uid &&
                            incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'category', 'sourceReference', 'contentLabel', 'updatedAt'])
                          ) ||
@@ -550,7 +551,7 @@ service cloud.firestore {
                        incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
                        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
                        isValidQuranRoom(incoming());
-      allow update: if isSignedIn() && isValidId(roomId) && isValidQuranRoom(incoming()) &&
+      allow update: if isSignedIn() && isNotBanned() && isValidId(roomId) && isValidQuranRoom(incoming()) &&
                        incoming().hostId == existing().hostId &&
                        incoming().createdAt == existing().createdAt &&
                        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
@@ -575,7 +576,7 @@ service cloud.firestore {
                        request.auth.uid in incoming().participantIds &&
                        incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
                        isValidMessage(incoming());
-      allow update: if isSignedIn() && isValidId(messageId) &&
+      allow update: if isSignedIn() && isNotBanned() && isValidId(messageId) &&
                        request.auth.uid in existing().participantIds &&
                        incoming().diff(existing()).affectedKeys().hasOnly(['readAt']) &&
                        incoming().readAt is timestamp && incoming().readAt <= request.time;
@@ -600,8 +601,8 @@ service cloud.firestore {
                        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
                        (
                          isAdmin() ||
-                         incoming().diff(existing()).affectedKeys().hasOnly(['likedUserIds', 'likesCount', 'updatedAt']) ||
-                         incoming().diff(existing()).affectedKeys().hasOnly(['pollVotes', 'votedUserIds', 'updatedAt'])
+                         (isNotBanned() && incoming().diff(existing()).affectedKeys().hasOnly(['likedUserIds', 'likesCount', 'updatedAt'])) ||
+                         (isNotBanned() && incoming().diff(existing()).affectedKeys().hasOnly(['pollVotes', 'votedUserIds', 'updatedAt']))
                        );
       allow delete: if isSignedIn() && isValidId(postId) && (existing().authorId == request.auth.uid || isAdmin());
     }

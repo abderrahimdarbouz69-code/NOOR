@@ -1,5 +1,6 @@
 package com.example.data.network
 
+import com.example.BuildConfig
 import com.squareup.moshi.Json
 import com.squareup.moshi.JsonClass
 import okhttp3.OkHttpClient
@@ -60,6 +61,17 @@ data class QuranComTafsirItem(
     val text: String = ""
 )
 
+@JsonClass(generateAdapter = true)
+data class QuranComVersesResponse(
+    val verses: List<QuranComVerseItem> = emptyList()
+)
+
+@JsonClass(generateAdapter = true)
+data class QuranComVerseItem(
+    @Json(name = "verse_key") val verseKey: String = "",
+    @Json(name = "text_uthmani") val textUthmani: String = ""
+)
+
 interface QuranComApi {
     @GET("tafsirs/{tafsirId}/by_chapter/{chapterNumber}")
     suspend fun getTafsirByChapter(
@@ -67,6 +79,13 @@ interface QuranComApi {
         @Path("chapterNumber") chapterNumber: Int,
         @Query("per_page") perPage: Int = 300
     ): QuranComTafsirResponse
+
+    @GET("verses/by_chapter/{chapterNumber}")
+    suspend fun getVersesByChapter(
+        @Path("chapterNumber") chapterNumber: Int,
+        @Query("fields") fields: String = "text_uthmani",
+        @Query("per_page") perPage: Int = 300
+    ): QuranComVersesResponse
 }
 
 // ---- Hadith API Models (fawazahmed0/hadith-api) ----
@@ -147,12 +166,25 @@ interface AladhanApi {
 
 object NetworkModule {
     private val logging = HttpLoggingInterceptor().apply {
-        level = HttpLoggingInterceptor.Level.BASIC
+        level = if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BASIC else HttpLoggingInterceptor.Level.NONE
+    }
+
+    @Volatile
+    private var httpCache: okhttp3.Cache? = null
+
+    fun initCache(context: android.content.Context) {
+        if (httpCache == null) {
+            runCatching {
+                val dir = java.io.File(context.applicationContext.cacheDir, "islamic_http_cache")
+                httpCache = okhttp3.Cache(dir, 25L * 1024L * 1024L)
+            }
+        }
     }
 
     private val client: OkHttpClient by lazy {
         OkHttpClient.Builder()
-            .connectTimeout(8, TimeUnit.SECONDS)
+            .apply { httpCache?.let { cache(it) } }
+            .connectTimeout(6, TimeUnit.SECONDS)
             .readTimeout(10, TimeUnit.SECONDS)
             .addInterceptor(logging)
             .build()

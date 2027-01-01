@@ -123,6 +123,7 @@ data class LocalNourSettings(
     val language: AppLanguage = AppLanguage.AR,
     val fontScale: Float = 1.0f,
     val darkModeEnabled: Boolean = true,
+    val cosmeticTheme: String = NourPreferencesStore.DEFAULT_COSMETIC_THEME,
     val cityName: String = "مكة المكرمة",
     val latitude: Double = 21.4225,
     val longitude: Double = 39.8262,
@@ -183,6 +184,14 @@ class NourPreferencesStore(context: Context) {
 
     fun setDarkMode(enabled: Boolean) {
         prefs.edit().putBoolean(KEY_DARK_MODE, enabled).apply()
+        refresh()
+    }
+
+    fun hasExplicitCosmeticTheme(): Boolean = prefs.contains(KEY_COSMETIC_THEME)
+
+    fun setCosmeticTheme(themeId: String) {
+        val safeTheme = if (themeId in ALLOWED_COSMETIC_THEMES) themeId else DEFAULT_COSMETIC_THEME
+        prefs.edit().putString(KEY_COSMETIC_THEME, safeTheme).apply()
         refresh()
     }
 
@@ -329,6 +338,8 @@ class NourPreferencesStore(context: Context) {
             language = AppLanguage.fromCode(prefs.getString(KEY_LANGUAGE, AppLanguage.AR.code)),
             fontScale = prefs.getFloat(KEY_FONT_SCALE, 1.0f).coerceIn(0.85f, 1.35f),
             darkModeEnabled = prefs.getBoolean(KEY_DARK_MODE, true),
+            cosmeticTheme = prefs.getString(KEY_COSMETIC_THEME, DEFAULT_COSMETIC_THEME)
+                ?.takeIf { it in ALLOWED_COSMETIC_THEMES } ?: DEFAULT_COSMETIC_THEME,
             cityName = prefs.getString(KEY_CITY_NAME, "مكة المكرمة") ?: "مكة المكرمة",
             latitude = lat,
             longitude = lng,
@@ -396,7 +407,17 @@ class NourPreferencesStore(context: Context) {
         private const val KEY_POLICY_TIMESTAMP = "accepted_policy_timestamp"
         private const val KEY_LANGUAGE = "app_language"
         private const val KEY_FONT_SCALE = "font_scale"
+        const val DEFAULT_COSMETIC_THEME = "emerald_sanctuary"
+        val ALLOWED_COSMETIC_THEMES = setOf(
+            "emerald_sanctuary",
+            "royal_gold",
+            "night_sky",
+            "madinah_rose",
+            "x_classic"
+        )
+
         private const val KEY_DARK_MODE = "dark_mode_enabled"
+        private const val KEY_COSMETIC_THEME = "cosmetic_theme"
         private const val KEY_CITY_NAME = "city_name"
         private const val KEY_LAT = "lat_str"
         private const val KEY_LNG = "lng_str"

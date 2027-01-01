@@ -255,4 +255,29 @@ object NourPlatformRules {
             else -> String.format(java.util.Locale.US, "%.0f KB", bytes / kb)
         }
     }
+
+    /**
+     * Strictly validates external web links before saving or launching ACTION_VIEW intents.
+     * Rejects non-HTTP(S) schemes (javascript:, data:, file:, content:, tel:, intent:, etc.),
+     * whitespace, and malformed hostnames.
+     */
+    fun sanitizeHttpUrl(raw: String, autoPrefixHttps: Boolean = false): String? {
+        val trimmed = raw.trim().take(200)
+        if (trimmed.isEmpty() || trimmed.any { it.isWhitespace() || it.code < 0x20 }) return null
+        val lower = trimmed.lowercase(java.util.Locale.ROOT)
+        val hasScheme = lower.contains("://") || Regex("^[a-z][a-z0-9+.-]*:").containsMatchIn(lower)
+        val candidate = when {
+            lower.startsWith("https://") || lower.startsWith("http://") -> trimmed
+            !hasScheme && autoPrefixHttps -> "https://$trimmed"
+            else -> return null
+        }
+        return runCatching {
+            val uri = java.net.URI(candidate)
+            val scheme = uri.scheme?.lowercase(java.util.Locale.ROOT) ?: return null
+            val host = uri.host ?: return null
+            if (scheme !in setOf("http", "https")) return null
+            if (host.isBlank() || !host.contains('.') || host.startsWith('.') || host.endsWith('.')) return null
+            candidate
+        }.getOrNull()
+    }
 }

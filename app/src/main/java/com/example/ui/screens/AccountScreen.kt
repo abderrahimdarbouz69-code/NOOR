@@ -143,6 +143,8 @@ fun AccountScreen(
     onOpenPolicyViewer: () -> Unit = {},
     onSubmitSupportTicket: (String, String, String, (Boolean) -> Unit) -> Unit = { _, _, _, _ -> },
     onOpenOwnerPanel: () -> Unit = {},
+    offlinePackStatus: com.example.viewmodel.NourViewModel.OfflinePackStatus = com.example.viewmodel.NourViewModel.OfflinePackStatus(),
+    onDownloadOfflinePack: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -159,7 +161,7 @@ fun AccountScreen(
     val streak = profile?.streakDays ?: 1L
     val verified = profile?.verifiedBadge == true
     val claimed = profile?.claimedMilestones.orEmpty()
-    val currentCosmetic = profile?.cosmeticTheme ?: "emerald_sanctuary"
+    val currentCosmetic = localSettings.cosmeticTheme.ifBlank { profile?.cosmeticTheme ?: "emerald_sanctuary" }
     val effectiveVisibility = profile?.profileVisibility?.ifBlank { localSettings.profileVisibility } ?: localSettings.profileVisibility
     val usernameHandle = profile?.username?.takeIf { it.isNotBlank() }?.let { "@$it" }
         ?: "@noor_${currentUserId.take(6).lowercase()}"
@@ -546,7 +548,7 @@ fun AccountScreen(
                                     )
                                 }
                                 if (isClaimed) {
-                                    VerifiedIslamicBadge(label = "تم التوثيق")
+                                    VerifiedIslamicBadge(label = "تم التوثيق", showLabel = false)
                                 } else {
                                     Button(
                                         onClick = { onClaimMilestone(milestone) },
@@ -571,6 +573,50 @@ fun AccountScreen(
                         onSelectCosmeticTheme = { themeId -> onUpdateAppearanceAndWellbeing(themeId, null, null, null) },
                         onToggleDarkMode = { enabled -> onUpdateAppearanceAndWellbeing(null, null, null, enabled) }
                     )
+                    val uiLang = com.example.domain.LocalAppLanguage.current
+                    LiquidGlassCard(modifier = Modifier.fillMaxWidth()) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(
+                                text = com.example.domain.NourStrings.offlineLibraryTitle(uiLang),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            val sizeMb = String.format(java.util.Locale.US, "%.1f", offlinePackStatus.cacheSizeBytes / (1024f * 1024f))
+                            Text(
+                                text = com.example.domain.NourStrings.offlineLibrarySummary(uiLang, sizeMb),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            if (offlinePackStatus.isDownloading) {
+                                val progress = if (offlinePackStatus.progressTotal > 0) {
+                                    offlinePackStatus.progressDone.toFloat() / offlinePackStatus.progressTotal.toFloat()
+                                } else 0f
+                                androidx.compose.material3.LinearProgressIndicator(
+                                    progress = { progress.coerceIn(0f, 1f) },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    color = MaterialTheme.colorScheme.primary,
+                                    trackColor = MaterialTheme.colorScheme.outline
+                                )
+                                Text(
+                                    text = "${offlinePackStatus.currentLabel} (${offlinePackStatus.progressDone}/${offlinePackStatus.progressTotal})",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            } else {
+                                OutlinedButton(
+                                    onClick = onDownloadOfflinePack,
+                                    shape = XButtonDefaults.shape,
+                                    colors = XButtonDefaults.primaryColors(),
+                                    border = XButtonDefaults.primaryBorder(true),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .testTag("download_offline_library_button")
+                                ) {
+                                    Text(com.example.domain.NourStrings.offlineDownloadTafsirButton(uiLang))
+                                }
+                            }
+                        }
+                    }
                     WellbeingAndSafetySection(
                         profile = profile,
                         sessionMinutes = sessionMinutes,

@@ -434,7 +434,10 @@ fun SocialProfileHeaderCard(
                     )
                 }
 
-                if (websiteUrl.isNotBlank()) {
+                val safeWebsiteUrl = remember(websiteUrl) {
+                    com.example.domain.NourPlatformRules.sanitizeHttpUrl(websiteUrl)
+                }
+                if (safeWebsiteUrl != null) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -442,7 +445,7 @@ fun SocialProfileHeaderCard(
                             .clip(RoundedCornerShape(8.dp))
                             .clickable {
                                 runCatching {
-                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(websiteUrl)))
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(safeWebsiteUrl)))
                                 }
                             }
                             .padding(vertical = 4.dp)
@@ -454,7 +457,7 @@ fun SocialProfileHeaderCard(
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
-                            text = websiteUrl.removePrefix("https://").removePrefix("http://"),
+                            text = safeWebsiteUrl.removePrefix("https://").removePrefix("http://"),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.secondary,
                             maxLines = 1,

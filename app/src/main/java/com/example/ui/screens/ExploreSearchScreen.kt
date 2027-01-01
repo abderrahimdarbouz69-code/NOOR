@@ -693,7 +693,7 @@ private fun FriendSearchResultCard(
                         modifier = Modifier.weight(1f, fill = false)
                     )
                     if (profile.verifiedBadge) {
-                        Icon(Icons.Rounded.Verified, contentDescription = "موثق", tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(16.dp))
+                        VerifiedIslamicBadge(isGold = true)
                     }
                     if (isPrivate) {
                         Icon(Icons.Rounded.Lock, contentDescription = "خاص", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(14.dp))

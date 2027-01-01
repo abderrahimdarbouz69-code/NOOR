@@ -591,11 +591,7 @@ class NourUserRepository(
                 }
             }
             val safeBio = bio.trim().take(240)
-            val safeWebsite = websiteUrl.trim().take(200).let { raw ->
-                if (raw.isEmpty()) ""
-                else if (raw.startsWith("https://") || raw.startsWith("http://")) raw
-                else "https://$raw"
-            }
+            val safeWebsite = NourPlatformRules.sanitizeHttpUrl(websiteUrl, autoPrefixHttps = true).orEmpty()
             val safeVis = if (profileVisibility == "private") "private" else "public"
             val normalizedOld = currentUsername.trim().lowercase().removePrefix("@")
 

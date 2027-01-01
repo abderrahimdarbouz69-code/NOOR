@@ -351,7 +351,7 @@ fun HomeScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            VerifiedIslamicBadge(label = card.category, isGold = true)
+                            VerifiedIslamicBadge(label = card.category, isGold = true, showLabel = true)
                             IconButton(
                                 onClick = {
                                     val shareIntent = Intent(Intent.ACTION_SEND).apply {

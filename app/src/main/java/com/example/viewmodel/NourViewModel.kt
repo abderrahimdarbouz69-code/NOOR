@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.data.local.AdhanAlarmPreferences
 import com.example.data.local.AppLanguage
 import com.example.data.local.LocalNourSettings
+import com.example.data.local.NetworkConnectivityMonitor
 import com.example.data.local.NourPreferencesStore
 import com.example.data.local.QuranAudioManager
 import com.example.data.local.QuranAudioState
@@ -76,11 +77,32 @@ class NourViewModel(
     private val socialRepository: NourSocialRepository,
     private val contentRepository: IslamicContentRepository,
     val currentUserId: String,
-    private val initialDisplayName: String
+    private val initialDisplayName: String,
+    private val connectivityMonitor: NetworkConnectivityMonitor? = null
 ) : ViewModel() {
 
     val localSettingsState: StateFlow<LocalNourSettings> = preferencesStore.settingsFlow
     val quranAudioState: StateFlow<QuranAudioState> = quranAudioManager.state
+    val isOnline: StateFlow<Boolean> = connectivityMonitor?.isOnline ?: MutableStateFlow(true)
+
+    data class OfflinePackStatus(
+        val isDownloading: Boolean = false,
+        val progressDone: Int = 0,
+        val progressTotal: Int = 118,
+        val currentLabel: String = "",
+        val cachedSurahs: Int = 0,
+        val cachedHadithCategories: Int = 0,
+        val cacheSizeBytes: Long = 0L
+    )
+
+    private val _offlinePackStatus = MutableStateFlow(
+        OfflinePackStatus(
+            cachedSurahs = contentRepository.getCachedSurahCount(),
+            cachedHadithCategories = contentRepository.getCachedHadithCount(),
+            cacheSizeBytes = contentRepository.getOfflineCacheSizeBytes()
+        )
+    )
+    val offlinePackStatus: StateFlow<OfflinePackStatus> = _offlinePackStatus.asStateFlow()
 
     val userProfileState: StateFlow<UiState<UserProfile?>> = userRepository.observeUserProfile(currentUserId)
         .map<UserProfile?, UiState<UserProfile?>> { UiState.Success(it) }
@@ -311,6 +333,9 @@ class NourViewModel(
                     if (preferencesStore.current.hasExplicitLocation) {
                         refreshPrayerTimes(profile.cityName, profile.latitude, profile.longitude)
                     }
+                    if (!preferencesStore.hasExplicitCosmeticTheme() && profile.cosmeticTheme.isNotBlank()) {
+                        preferencesStore.setCosmeticTheme(profile.cosmeticTheme)
+                    }
                     if (!streakCheckedForToday) {
                         streakCheckedForToday = true
                         userRepository.recordDailyCheckInAndStreak(profile)
@@ -404,7 +429,59 @@ class NourViewModel(
         quranAudioManager.deleteSurahOffline(_selectedSurah.value.number)
     }
 
-    fun clearAllAudioDownloads(): Long = quranAudioManager.clearAllDownloads()
+    fun clearAllAudioDownloads(): Long {
+        val audioBytes = quranAudioManager.clearAllDownloads()
+        val offlineBytes = contentRepository.clearOfflineContentCache()
+        refreshOfflinePackStats()
+        return audioBytes + offlineBytes
+    }
+
+    suspend fun searchAllQuran(query: String): List<com.example.data.local.QuranSearchHit> =
+        contentRepository.searchAllQuran(query, limit = 50)
+
+    fun getMushafPageAndJuz(surahNumber: Int, ayahNumber: Int): Pair<Int, Int>? =
+        contentRepository.getPageAndJuz(surahNumber, ayahNumber)
+
+    fun refreshOfflinePackStats() {
+        _offlinePackStatus.value = _offlinePackStatus.value.copy(
+            cachedSurahs = contentRepository.getCachedSurahCount(),
+            cachedHadithCategories = contentRepository.getCachedHadithCount(),
+            cacheSizeBytes = contentRepository.getOfflineCacheSizeBytes()
+        )
+    }
+
+    fun downloadFullOfflinePack() {
+        if (_offlinePackStatus.value.isDownloading) return
+        if (!isOnline.value) {
+            _actionMessage.value = "يلزم الاتصال بالإنترنت لتنزيل القرآن والأحاديث للقراءة لاحقاً دون إنترنت"
+            return
+        }
+        viewModelScope.launch {
+            _offlinePackStatus.value = _offlinePackStatus.value.copy(isDownloading = true, progressDone = 0, currentLabel = "جاري التحضير...")
+            val ok = contentRepository.downloadFullQuranAndHadithOffline { done, total, label ->
+                _offlinePackStatus.value = _offlinePackStatus.value.copy(
+                    isDownloading = true,
+                    progressDone = done,
+                    progressTotal = total,
+                    currentLabel = label
+                )
+            }
+            _offlinePackStatus.value = OfflinePackStatus(
+                isDownloading = false,
+                progressDone = 0,
+                progressTotal = 118,
+                currentLabel = "",
+                cachedSurahs = contentRepository.getCachedSurahCount(),
+                cachedHadithCategories = contentRepository.getCachedHadithCount(),
+                cacheSizeBytes = contentRepository.getOfflineCacheSizeBytes()
+            )
+            _actionMessage.value = if (ok) {
+                "تم حفظ تفسير ابن كثير الإضافي لجميع السور بلا إنترنت!"
+            } else {
+                "تعذّر إكمال التنزيل — تحقق من الاتصال بالإنترنت"
+            }
+        }
+    }
 
     fun incrementQuranGoalProgress(delta: Int) {
         viewModelScope.launch {
@@ -592,10 +669,11 @@ class NourViewModel(
     ) {
         viewModelScope.launch {
             val profile = currentProfileOrDefault()
-            val targetTheme = cosmeticTheme ?: profile.cosmeticTheme
+            val targetTheme = cosmeticTheme ?: localSettingsState.value.cosmeticTheme.ifBlank { profile.cosmeticTheme }
             val targetParental = parentalModeEnabled ?: profile.parentalModeEnabled
             val targetLimit = dailyLimitMinutes ?: profile.dailyLimitMinutes
-            val targetDark = darkModeEnabled ?: profile.darkModeEnabled
+            val targetDark = darkModeEnabled ?: localSettingsState.value.darkModeEnabled
+            if (cosmeticTheme != null) preferencesStore.setCosmeticTheme(targetTheme)
             if (darkModeEnabled != null) preferencesStore.setDarkMode(darkModeEnabled)
             val res = userRepository.updateWellbeingAndAppearance(
                 cosmeticTheme = targetTheme,
@@ -843,6 +921,10 @@ class NourViewModel(
     // ---- Quran Reading Rooms ----
 
     fun createQuranRoom(title: String, surah: SurahSummary, scheduledLabel: String, onDone: () -> Unit) {
+        if (!isOnline.value) {
+            _actionMessage.value = "إنشاء حلقات التلاوة يحتاج اتصالاً بالإنترنت"
+            return
+        }
         viewModelScope.launch {
             val profile = currentProfileOrDefault()
             val res = socialRepository.createQuranRoom(
@@ -889,6 +971,10 @@ class NourViewModel(
         voiceNotePath: String = "",
         onDone: () -> Unit
     ) {
+        if (!isOnline.value) {
+            _actionMessage.value = "إرسال الرسائل يحتاج اتصالاً بالإنترنت — جرّب عند عودة الشبكة"
+            return
+        }
         viewModelScope.launch {
             val profile = currentProfileOrDefault()
             val res = socialRepository.sendMessage(
@@ -934,6 +1020,12 @@ class NourViewModel(
         pollOptions: List<String>,
         onDone: (Boolean) -> Unit
     ) {
+        if (!isOnline.value) {
+            preferencesStore.savePostDraft(body)
+            _actionMessage.value = "أنت بدون إنترنت — تم حفظ منشورك كمسودة محلياً للنشر لاحقاً"
+            onDone(false)
+            return
+        }
         viewModelScope.launch {
             val profile = currentProfileOrDefault()
             val res = socialRepository.createPost(

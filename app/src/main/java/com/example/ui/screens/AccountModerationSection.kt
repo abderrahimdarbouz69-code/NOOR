@@ -314,7 +314,7 @@ fun ModerationAndAppealsSection(
         Spacer(modifier = Modifier.height(8.dp))
 
         if (isAdmin) {
-            VerifiedIslamicBadge(label = "صلاحية مشرف معتمد", isGold = true)
+            VerifiedIslamicBadge(label = "صلاحية مشرف معتمد", isGold = true, showLabel = true)
             Spacer(modifier = Modifier.height(8.dp))
             Text("طلبات المراجعة المفتوحة (${adminReports.size})", style = MaterialTheme.typography.labelLarge)
             adminReports.take(6).forEach { rep ->
